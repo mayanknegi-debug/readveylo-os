@@ -3,7 +3,6 @@ loop
 iso9660
 squashfs
 overlay
-ntfs3
 fuse
 exfat
 vfat

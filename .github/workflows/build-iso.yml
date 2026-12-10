@@ -44,7 +44,9 @@ jobs:
               xorriso -osirrox on -indev build/negi-os-0.1-amd64.iso -extract /live /tmp/verify-iso/live -extract /boot/grub/grub.cfg /tmp/verify-iso/grub.cfg
               INITRD=$(ls -1 /tmp/verify-iso/live/initrd.img-* | head -n 1)
               lsinitramfs "$INITRD" > /tmp/initrd.list
-              grep -E "ntfs3\.ko" /tmp/initrd.list
+              echo "Initramfs NTFS/FUSE/Plymouth entries:"
+              grep -iE "ntfs|fuse|plymouth/themes/negi-os" /tmp/initrd.list || true
+              grep -E "fuse\.ko" /tmp/initrd.list
               grep -E "bin/ntfs-3g" /tmp/initrd.list
               grep -E "sbin/mount\.ntfs" /tmp/initrd.list
               grep -E "plymouth/themes/negi-os" /tmp/initrd.list
