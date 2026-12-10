@@ -1,0 +1,128 @@
+# NEGI OS Plymouth Boot Splash Script
+# Pure monochrome (#000000 background, #FFFFFF animated dot-matrix symbol)
+# Developed by NEGI SOLTECH — Led and founded by Mayank Negi
+
+Window.SetBackgroundTopColor(0.0, 0.0, 0.0);
+Window.SetBackgroundBottomColor(0.0, 0.0, 0.0);
+
+screen_w = Window.GetWidth();
+screen_h = Window.GetHeight();
+cx = screen_w / 2;
+cy = screen_h / 2 - 48;
+
+dot_img = Image("dot.png");
+dot_dim_img = Image("dot-dim.png");
+
+# 15-dot geometric "N" emblem coordinates on a 7x7 lattice (spacing = 24px)
+spacing = 24;
+node_x = [
+    -3, -3, -3, -3, -3,
+    -2, -1,  0,  1,  2,
+     3,  3,  3,  3,  3
+];
+node_y = [
+     2,  1,  0, -1, -2,
+    -1,  0,  1,  2,  2,
+     2,  1,  0, -1, -2
+];
+num_nodes = 15;
+
+for (i = 0; i < num_nodes; i++) {
+    dots[i].sprite = Sprite(dot_img);
+    dots[i].target_x = cx + node_x[i] * spacing - dot_img.GetWidth() / 2;
+    dots[i].target_y = cy + node_y[i] * spacing - dot_img.GetHeight() / 2;
+    # Start scattered symmetrically around center
+    dots[i].start_x = cx + node_x[i] * spacing * 3.2 - dot_img.GetWidth() / 2;
+    dots[i].start_y = cy + node_y[i] * spacing * 3.2 - dot_img.GetHeight() / 2;
+    dots[i].sprite.SetPosition(dots[i].start_x, dots[i].start_y, 10);
+    dots[i].sprite.SetOpacity(0.0);
+}
+
+# Brand attribution text
+title_img = Image.Text("NEGI OS", 1.0, 1.0, 1.0, 1.0, "JetBrains Mono Bold 20");
+sub_img = Image.Text("BY NEGI SOLTECH", 0.815, 0.815, 0.815, 1.0, "JetBrains Mono 11");
+founder_img = Image.Text("Led and founded by Mayank Negi", 0.466, 0.466, 0.466, 1.0, "JetBrains Mono 9");
+
+title_sprite = Sprite(title_img);
+title_sprite.SetPosition(cx - title_img.GetWidth() / 2, cy + 96, 10);
+title_sprite.SetOpacity(0.0);
+
+sub_sprite = Sprite(sub_img);
+sub_sprite.SetPosition(cx - sub_img.GetWidth() / 2, cy + 132, 10);
+sub_sprite.SetOpacity(0.0);
+
+founder_sprite = Sprite(founder_img);
+founder_sprite.SetPosition(cx - founder_img.GetWidth() / 2, cy + 156, 10);
+founder_sprite.SetOpacity(0.0);
+
+# 5-dot minimal animated loading indicator
+num_loader = 5;
+for (i = 0; i < num_loader; i++) {
+    loader[i].sprite = Sprite(dot_dim_img);
+    loader[i].sprite.SetPosition(cx + (i - 2) * 18 - dot_dim_img.GetWidth() / 2, cy + 196, 10);
+    loader[i].sprite.SetOpacity(0.25);
+}
+
+# Status / fallback message sprite
+msg_sprite = Sprite();
+msg_sprite.SetPosition(cx, screen_h - 48, 20);
+
+tick = 0;
+
+fun refresh_callback() {
+    tick++;
+    # Smoothly converge dots over first ~50 frames (~1.0s at 50Hz)
+    t = tick / 50.0;
+    if (t > 1.0) t = 1.0;
+    # Ease-out cubic: 1 - (1 - t)^3
+    inv = 1.0 - t;
+    ease = 1.0 - (inv * inv * inv);
+
+    for (i = 0; i < num_nodes; i++) {
+        x = dots[i].start_x + (dots[i].target_x - dots[i].start_x) * ease;
+        y = dots[i].start_y + (dots[i].target_y - dots[i].start_y) * ease;
+        dots[i].sprite.SetPosition(x, y, 10);
+        dots[i].sprite.SetOpacity(ease);
+    }
+
+    # Fade in brand text after dots begin converging
+    text_alpha = (tick - 15) / 30.0;
+    if (text_alpha < 0.0) text_alpha = 0.0;
+    if (text_alpha > 1.0) text_alpha = 1.0;
+    title_sprite.SetOpacity(text_alpha);
+    sub_sprite.SetOpacity(text_alpha);
+    founder_sprite.SetOpacity(text_alpha);
+
+    # Animate 5-dot loading pulse
+    active_idx = Math.Int((tick / 8) % num_loader);
+    for (i = 0; i < num_loader; i++) {
+        if (i == active_idx) {
+            loader[i].sprite.SetOpacity(1.0);
+        } else {
+            loader[i].sprite.SetOpacity(0.25);
+        }
+    }
+}
+
+Plymouth.SetRefreshFunction(refresh_callback);
+
+# Graceful handling of system messages / errors so boot never silently hangs
+fun message_callback(text) {
+    m_img = Image.Text(text, 0.815, 0.815, 0.815, 1.0, "JetBrains Mono 9");
+    msg_sprite.SetImage(m_img);
+    msg_sprite.SetPosition(cx - m_img.GetWidth() / 2, screen_h - 48, 20);
+}
+Plymouth.SetMessageFunction(message_callback);
+
+fun display_normal_callback() {
+    msg_sprite.SetOpacity(0.0);
+}
+Plymouth.SetDisplayNormalFunction(display_normal_callback);
+
+fun quit_callback() {
+    # Clean fade-out handoff to Xorg/Openbox
+    for (i = 0; i < num_nodes; i++) {
+        dots[i].sprite.SetOpacity(0.0);
+    }
+}
+Plymouth.SetQuitFunction(quit_callback);

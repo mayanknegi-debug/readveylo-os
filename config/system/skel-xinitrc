@@ -1,0 +1,5 @@
+#!/bin/sh
+if command -v dbus-update-activation-environment >/dev/null 2>&1; then
+  dbus-update-activation-environment --systemd DISPLAY XAUTHORITY
+fi
+exec openbox-session

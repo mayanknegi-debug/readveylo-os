@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+"""
+NEGI OS WhatsApp Web Launcher
+Launches https://web.whatsapp.com/ in Chromium application mode with a persistent profile
+and graceful offline handling.
+"""
+import os
+import shutil
+import socket
+import subprocess
+import sys
+
+import gi
+
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk  # noqa: E402
+
+WHATSAPP_URL = "https://web.whatsapp.com/"
+PROFILE_DIR = os.path.expanduser("~/.local/share/negi-os/whatsapp-profile")
+
+CSS = b"""
+* {
+    font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
+    border-radius: 0px;
+    box-shadow: none;
+}
+window {
+    background-color: #000000;
+    color: #FFFFFF;
+    border: 1px solid #777777;
+}
+.title-lbl {
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+.body-lbl {
+    color: #D0D0D0;
+    font-size: 12px;
+}
+button {
+    background-color: #171717;
+    color: #FFFFFF;
+    border: 1px solid #777777;
+    padding: 10px 18px;
+    font-size: 12px;
+}
+button:hover {
+    background-color: #FFFFFF;
+    color: #000000;
+}
+"""
+
+
+def find_browser() -> str | None:
+    for candidate in ("chromium", "chromium-browser", "google-chrome"):
+        path = shutil.which(candidate)
+        if path:
+            return path
+    return None
+
+
+def is_online() -> bool:
+    try:
+        with socket.create_connection(("web.whatsapp.com", 443), timeout=3):
+            return True
+    except OSError:
+        return False
+
+
+def show_offline_dialog() -> str:
+    provider = Gtk.CssProvider()
+    provider.load_from_data(CSS)
+    Gtk.StyleContext.add_provider_for_screen(
+        Gtk.Screen.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+    )
+
+    win = Gtk.Dialog(title="WHATSAPP — NO INTERNET")
+    win.set_default_size(460, 200)
+    win.set_position(Gtk.WindowPosition.CENTER)
+
+    area = win.get_content_area()
+    area.set_spacing(12)
+    area.set_margin_top(20)
+    area.set_margin_bottom(16)
+    area.set_margin_start(24)
+    area.set_margin_end(24)
+
+    title = Gtk.Label(label="INTERNET CONNECTION UNAVAILABLE")
+    title.get_style_context().add_class("title-lbl")
+    title.set_xalign(0.0)
+    area.pack_start(title, False, False, 0)
+
+    body = Gtk.Label(
+        label="WhatsApp Web requires an active internet connection.\n"
+              "Connect to Wi-Fi or Ethernet and try again."
+    )
+    body.get_style_context().add_class("body-lbl")
+    body.set_xalign(0.0)
+    body.set_line_wrap(True)
+    area.pack_start(body, False, False, 0)
+
+    win.add_button("WI-FI SETTINGS", 1)
+    win.add_button("RETRY", 2)
+    win.add_button("CLOSE", Gtk.ResponseType.CLOSE)
+
+    win.show_all()
+    resp = win.run()
+    win.destroy()
+
+    if resp == 1:
+        return "wifi"
+    if resp == 2:
+        return "retry"
+    return "close"
+
+
+def launch_whatsapp(browser: str) -> None:
+    os.makedirs(PROFILE_DIR, exist_ok=True)
+    cmd = [
+        browser,
+        f"--app={WHATSAPP_URL}",
+        f"--user-data-dir={PROFILE_DIR}",
+        "--class=WhatsApp",
+        "--no-first-run",
+        "--no-default-browser-check",
+        "--disable-sync",
+        "--new-window",
+    ]
+    subprocess.Popen(cmd, start_new_session=True)
+
+
+def main() -> int:
+    browser = find_browser()
+    if not browser:
+        sys.stderr.write("ERROR: Chromium is not installed.\n")
+        return 1
+
+    while not is_online():
+        action = show_offline_dialog()
+        if action == "wifi":
+            subprocess.Popen(["negi-wifi"], start_new_session=True)
+            return 0
+        if action == "close":
+            return 0
+
+    launch_whatsapp(browser)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

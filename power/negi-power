@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+"""
+NEGI OS System Power Control Panel (negi-power)
+Real systemd-logind power actions: Sleep, Restart (confirmed), Shutdown (confirmed), Cancel.
+"""
+import os
+import subprocess
+
+import gi
+
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk  # noqa: E402
+
+CSS = b"""
+* {
+    font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
+    border-radius: 0px;
+    box-shadow: none;
+}
+window {
+    background-color: #000000;
+    color: #FFFFFF;
+    border: 1px solid #777777;
+}
+.title-lbl {
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+.sub-lbl {
+    color: #777777;
+    font-size: 11px;
+}
+.action-btn {
+    background-color: #171717;
+    color: #FFFFFF;
+    border: 1px solid #3A3A3A;
+    padding: 14px 20px;
+    font-size: 13px;
+    letter-spacing: 2px;
+}
+.action-btn:hover {
+    background-color: #FFFFFF;
+    color: #000000;
+    border-color: #FFFFFF;
+}
+.cancel-btn {
+    background-color: #000000;
+    color: #D0D0D0;
+    border: 1px solid #3A3A3A;
+    padding: 10px 18px;
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+.cancel-btn:hover {
+    background-color: #171717;
+    color: #FFFFFF;
+}
+"""
+
+
+def suspend_supported() -> bool:
+    try:
+        with open("/sys/power/state", "r", encoding="utf-8") as f:
+            states = f.read().split()
+        return any(s in states for s in ("mem", "freeze", "standby"))
+    except OSError:
+        return False
+
+
+class PowerWindow(Gtk.Window):
+    def __init__(self) -> None:
+        super().__init__(title="NEGI OS — POWER")
+        self.set_default_size(380, 340)
+        self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_decorated(False)
+
+        provider = Gtk.CssProvider()
+        provider.load_from_data(CSS)
+        Gtk.StyleContext.add_provider_for_screen(
+            Gtk.Screen.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+        )
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        box.set_margin_top(26)
+        box.set_margin_bottom(24)
+        box.set_margin_start(28)
+        box.set_margin_end(28)
+        self.add(box)
+
+        title = Gtk.Label(label="SYSTEM POWER")
+        title.get_style_context().add_class("title-lbl")
+        title.set_xalign(0.0)
+        box.pack_start(title, False, False, 0)
+
+        self.info_lbl = Gtk.Label(label="Select a power action")
+        self.info_lbl.get_style_context().add_class("sub-lbl")
+        self.info_lbl.set_xalign(0.0)
+        self.info_lbl.set_line_wrap(True)
+        box.pack_start(self.info_lbl, False, False, 6)
+
+        sleep_btn = Gtk.Button(label="SLEEP")
+        sleep_btn.get_style_context().add_class("action-btn")
+        sleep_btn.connect("clicked", self.on_sleep)
+        box.pack_start(sleep_btn, False, False, 0)
+
+        restart_btn = Gtk.Button(label="RESTART")
+        restart_btn.get_style_context().add_class("action-btn")
+        restart_btn.connect("clicked", lambda *_: self.confirm_and_run("RESTART", "Restart NEGI OS now?", ["systemctl", "reboot"]))
+        box.pack_start(restart_btn, False, False, 0)
+
+        shutdown_btn = Gtk.Button(label="SHUTDOWN")
+        shutdown_btn.get_style_context().add_class("action-btn")
+        shutdown_btn.connect("clicked", lambda *_: self.confirm_and_run("SHUTDOWN", "Shut down NEGI OS now?", ["systemctl", "poweroff"]))
+        box.pack_start(shutdown_btn, False, False, 0)
+
+        cancel_btn = Gtk.Button(label="CANCEL")
+        cancel_btn.get_style_context().add_class("cancel-btn")
+        cancel_btn.set_margin_top(6)
+        cancel_btn.connect("clicked", lambda *_: Gtk.main_quit())
+        box.pack_start(cancel_btn, False, False, 0)
+
+    def on_sleep(self, *_: object) -> None:
+        if not suspend_supported():
+            self.info_lbl.set_text(
+                "Sleep/suspend is not supported by this hardware or virtual machine."
+            )
+            return
+        res = subprocess.run(["systemctl", "suspend"], capture_output=True, text=True)
+        if res.returncode != 0:
+            self.info_lbl.set_text(f"Suspend failed: {res.stderr.strip()}")
+        else:
+            Gtk.main_quit()
+
+    def confirm_and_run(self, action_name: str, message: str, cmd: list[str]) -> None:
+        dlg = Gtk.Dialog(title=action_name, transient_for=self, flags=0)
+        dlg.add_button("CANCEL", Gtk.ResponseType.CANCEL)
+        dlg.add_button(action_name, Gtk.ResponseType.OK)
+        area = dlg.get_content_area()
+        area.set_spacing(10)
+        area.set_margin_top(18)
+        area.set_margin_bottom(14)
+        area.set_margin_start(20)
+        area.set_margin_end(20)
+        lbl = Gtk.Label(label=f"{message}\nOpen applications will be closed cleanly.")
+        lbl.set_line_wrap(True)
+        area.pack_start(lbl, False, False, 0)
+        dlg.show_all()
+        resp = dlg.run()
+        dlg.destroy()
+        if resp == Gtk.ResponseType.OK:
+            # Close Chromium cleanly before power transition
+            subprocess.run(["pkill", "-TERM", "chromium"], capture_output=True)
+            res = subprocess.run(cmd, capture_output=True, text=True)
+            if res.returncode != 0:
+                self.info_lbl.set_text(f"{action_name} failed: {res.stderr.strip()}")
+
+
+def main() -> None:
+    win = PowerWindow()
+    win.connect("destroy", Gtk.main_quit)
+    win.show_all()
+    Gtk.main()
+
+
+if __name__ == "__main__":
+    main()

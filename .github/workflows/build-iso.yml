@@ -1,0 +1,49 @@
+name: Build NEGI OS ISO
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-iso:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Debian Live Build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y live-build debootstrap xorriso squashfs-tools python3
+
+      - name: Ensure executable permissions and validate repository
+        run: |
+          chmod +x \
+            scripts/*.sh \
+            config/live-build/auto/* \
+            config/live-build/hooks/*.hook.chroot \
+            desktop/openbox/autostart \
+            desktop/system-panel/negi-shell \
+            desktop/system-panel/negi_shell.py \
+            applications/whatsapp/negi-whatsapp \
+            network/negi-wifi \
+            power/negi-power \
+            tests/verify-system.sh
+          python3 branding/generate_assets.py
+          python3 tests/validate_repo.py
+
+      - name: Check build environment
+        run: sudo ./scripts/check-env.sh
+
+      - name: Build NEGI OS 0.1 x86_64 ISO
+        run: sudo ./scripts/build-iso.sh
+
+      - name: Upload ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: negi-os-0.1-amd64-iso
+          path: |
+            build/negi-os-0.1-amd64.iso
+            build/negi-os-0.1-amd64.iso.sha256
+          retention-days: 14

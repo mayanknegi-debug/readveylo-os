@@ -1,0 +1,17 @@
+#!/bin/sh
+# NEGI OS Openbox Autostart
+
+# Pure black root background before desktop shell renders
+xsetroot -solid "#000000" &
+
+# Disable screen saver blanking during active use; power manager handles suspend
+xset s off
+xset -dpms
+
+# Start lightweight compositor (xrender backend for broad Intel/VM compatibility)
+if command -v picom >/dev/null 2>&1; then
+  picom --config /etc/xdg/picom/picom.conf -b || true
+fi
+
+# Start NEGI OS monochrome desktop shell (clock, date, status bar, WhatsApp & power launchers)
+negi-shell &

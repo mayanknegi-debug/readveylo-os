@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=NEGI OS
+Description=NEGI OS Experimental Build 0.1 monochrome dot-matrix boot splash
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/negi-os
+ScriptFile=/usr/share/plymouth/themes/negi-os/negi-os.script

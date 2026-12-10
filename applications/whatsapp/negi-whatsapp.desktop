@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=WhatsApp
+Comment=WhatsApp Web (Chromium App Mode)
+Exec=/usr/local/bin/negi-whatsapp
+Terminal=false
+Categories=Network;InstantMessaging;
+StartupNotify=true

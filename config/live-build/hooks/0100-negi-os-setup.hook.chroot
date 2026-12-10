@@ -1,0 +1,40 @@
+#!/bin/sh
+set -e
+
+echo "=== NEGI OS Chroot Configuration Hook ==="
+
+# 1. Configure Plymouth theme and ensure splash never hangs on service failure
+if command -v plymouth-set-default-theme >/dev/null 2>&1; then
+  plymouth-set-default-theme -R negi-os || true
+fi
+
+mkdir -p /etc/systemd/system/plymouth-quit-wait.service.d
+cat <<'EOF' > /etc/systemd/system/plymouth-quit-wait.service.d/timeout.conf
+[Service]
+TimeoutStartSec=12s
+EOF
+
+# 2. Enable essential services
+systemctl enable NetworkManager.service || true
+systemctl enable acpid.service || true
+
+# 3. Disable unnecessary background services to minimize idle RAM/CPU & boot time
+for svc in ModemManager.service bluetooth.service cups.service cups-browsed.service avahi-daemon.service; do
+  systemctl disable "$svc" 2>/dev/null || true
+  systemctl mask "$svc" 2>/dev/null || true
+done
+
+# 4. Security baseline: lock root login, enable UFW firewall
+passwd -l root || true
+if command -v ufw >/dev/null 2>&1; then
+  ufw default deny incoming || true
+  ufw default allow outgoing || true
+  ufw --force enable || true
+fi
+
+# 5. Update font cache
+if command -v fc-cache >/dev/null 2>&1; then
+  fc-cache -f || true
+fi
+
+echo "=== NEGI OS Chroot Hook Complete ==="
