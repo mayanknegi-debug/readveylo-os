@@ -226,7 +226,6 @@ class DotMatrixCanvas(Gtk.DrawingArea):
 class NegiShellWindow(Gtk.Window):
     def __init__(self) -> None:
         super().__init__(title="NEGI OS")
-        self.set_wmclass("Negi-shell", "Negi-shell")
         self.set_type_hint(Gdk.WindowTypeHint.DESKTOP)
         self.set_decorated(False)
         self.set_skip_taskbar_hint(True)
@@ -424,6 +423,7 @@ class NegiShellWindow(Gtk.Window):
 
 
 def main() -> None:
+    GLib.set_prgname("Negi-shell")
     win = NegiShellWindow()
     win.connect("destroy", Gtk.main_quit)
     win.show_all()

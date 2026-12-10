@@ -68,22 +68,28 @@ jobs:
               mount -t proc proc /tmp/verify-rootfs/proc
 
               set +e
-              chroot /tmp/verify-rootfs su - negi -c "DISPLAY=:99 timeout 3 negi-shell"
+              chroot /tmp/verify-rootfs su - negi -c "DISPLAY=:99 timeout 3 negi-shell >/tmp/shell.log 2>&1"
               SHELL_RC=$?
-              chroot /tmp/verify-rootfs su - negi -c "DISPLAY=:99 timeout 2 negi-power"
+              chroot /tmp/verify-rootfs su - negi -c "DISPLAY=:99 timeout 2 negi-power >/tmp/power.log 2>&1"
               POWER_RC=$?
-              chroot /tmp/verify-rootfs su - negi -c "DISPLAY=:99 timeout 2 negi-wifi"
+              chroot /tmp/verify-rootfs su - negi -c "DISPLAY=:99 timeout 2 negi-wifi >/tmp/wifi.log 2>&1"
               WIFI_RC=$?
+              chroot /tmp/verify-rootfs su - negi -c "DISPLAY=:99 timeout 2 negi-whatsapp >/tmp/wa.log 2>&1"
+              WA_RC=$?
               set -e
+
+              cat /tmp/verify-rootfs/tmp/shell.log /tmp/verify-rootfs/tmp/power.log /tmp/verify-rootfs/tmp/wifi.log /tmp/verify-rootfs/tmp/wa.log || true
+              ! grep -qE "Traceback|TypeError|AttributeError|NameError|ImportError|ModuleNotFoundError" /tmp/verify-rootfs/tmp/shell.log /tmp/verify-rootfs/tmp/power.log /tmp/verify-rootfs/tmp/wifi.log /tmp/verify-rootfs/tmp/wa.log
 
               umount /tmp/verify-rootfs/proc || true
               umount /tmp/verify-rootfs/tmp/.X11-unix || true
               kill $XVFB_PID || true
 
-              echo "GUI smoke test exit codes (124=running cleanly): shell=$SHELL_RC power=$POWER_RC wifi=$WIFI_RC"
+              echo "GUI smoke test exit codes (124=running cleanly): shell=$SHELL_RC power=$POWER_RC wifi=$WIFI_RC wa=$WA_RC"
               test "$SHELL_RC" -eq 124
               test "$POWER_RC" -eq 124
               test "$WIFI_RC" -eq 124
+              test "$WA_RC" -eq 124
             '
 
       - name: Upload ISO artifact

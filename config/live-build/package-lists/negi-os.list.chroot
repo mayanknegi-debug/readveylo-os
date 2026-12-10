@@ -39,6 +39,7 @@ xdotool
 # Desktop shell & UI runtime
 python3
 python3-gi
+python3-gi-cairo
 python3-cairo
 python3-dbus
 gir1.2-gtk-3.0
