@@ -18,10 +18,11 @@ mkdir -p "${WORK_DIR}"
 cd "${WORK_DIR}"
 
 # Copy auto scripts and package lists
-mkdir -p auto config/package-lists config/hooks/live config/includes.chroot config/bootloaders
+mkdir -p auto config/package-lists config/hooks/live config/archives config/includes.chroot config/bootloaders
 cp -f "${ROOT_DIR}/config/live-build/auto/"* auto/
 chmod +x auto/*
 cp -f "${ROOT_DIR}/config/live-build/package-lists/"* config/package-lists/
+cp -f "${ROOT_DIR}/config/live-build/archives/"* config/archives/ 2>/dev/null || true
 cp -f "${ROOT_DIR}/config/live-build/hooks/"* config/hooks/live/ 2>/dev/null || true
 chmod +x config/hooks/live/*.hook.chroot 2>/dev/null || true
 
