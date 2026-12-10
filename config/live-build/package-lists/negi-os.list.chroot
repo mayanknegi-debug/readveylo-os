@@ -11,6 +11,8 @@ pkexec
 dbus-x11
 acpid
 upower
+ntfs-3g
+zstd
 
 # Boot splash & bootloader
 plymouth

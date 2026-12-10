@@ -35,7 +35,10 @@ mkdir -p \
   "${CHROOT_DIR}/etc/xdg/picom" \
   "${CHROOT_DIR}/etc/X11/xorg.conf.d" \
   "${CHROOT_DIR}/etc/systemd/system" \
+  "${CHROOT_DIR}/etc/systemd/system.conf.d" \
   "${CHROOT_DIR}/etc/systemd/system/getty@tty1.service.d" \
+  "${CHROOT_DIR}/etc/initramfs-tools/conf.d" \
+  "${CHROOT_DIR}/etc/initramfs-tools/hooks" \
   "${CHROOT_DIR}/etc/skel/.config/openbox" \
   "${CHROOT_DIR}/usr/local/bin" \
   "${CHROOT_DIR}/usr/local/lib/negi-os" \
@@ -78,6 +81,11 @@ chmod +x "${CHROOT_DIR}/usr/local/bin/negi-wifi" "${CHROOT_DIR}/usr/local/bin/ne
 # System configs (X11, autologin, bash_profile, polkit, firewall, sysctl)
 cp -f "${ROOT_DIR}/config/system/negi-os.conf" "${CHROOT_DIR}/etc/negi-os/negi-os.conf"
 cp -f "${ROOT_DIR}/config/system/tty1-autologin.conf" "${CHROOT_DIR}/etc/systemd/system/getty@tty1.service.d/override.conf"
+cp -f "${ROOT_DIR}/config/system/systemd-timeouts.conf" "${CHROOT_DIR}/etc/systemd/system.conf.d/negi-timeouts.conf"
+cp -f "${ROOT_DIR}/config/system/initramfs-modules" "${CHROOT_DIR}/etc/initramfs-tools/modules"
+cp -f "${ROOT_DIR}/config/system/initramfs-fastboot.conf" "${CHROOT_DIR}/etc/initramfs-tools/conf.d/negi-fastboot.conf"
+cp -f "${ROOT_DIR}/config/system/initramfs-hook-ntfs" "${CHROOT_DIR}/etc/initramfs-tools/hooks/negi-ntfs"
+chmod +x "${CHROOT_DIR}/etc/initramfs-tools/hooks/negi-ntfs"
 cp -f "${ROOT_DIR}/config/system/skel-bash_profile" "${CHROOT_DIR}/etc/skel/.bash_profile"
 cp -f "${ROOT_DIR}/config/system/skel-xinitrc" "${CHROOT_DIR}/etc/skel/.xinitrc"
 chmod +x "${CHROOT_DIR}/etc/skel/.xinitrc"

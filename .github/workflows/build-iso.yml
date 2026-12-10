@@ -12,7 +12,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Build NEGI OS 0.1 x86_64 ISO inside Debian Bookworm
+      - name: Build and verify NEGI OS 0.1 x86_64 ISO inside Debian Bookworm
         run: |
           docker run --rm --privileged \
             -v "${{ github.workspace }}:/workspace" \
@@ -21,11 +21,12 @@ jobs:
             bash -lc '
               set -euo pipefail
               apt-get update
-              apt-get install -y live-build debootstrap xorriso squashfs-tools python3 ca-certificates dosfstools mtools grub-pc-bin grub-efi-amd64-bin
+              apt-get install -y live-build debootstrap xorriso squashfs-tools initramfs-tools-core zstd python3 ca-certificates dosfstools mtools grub-pc-bin grub-efi-amd64-bin
               chmod +x \
                 scripts/*.sh \
                 config/live-build/auto/* \
                 config/live-build/hooks/* \
+                config/system/initramfs-hook-ntfs \
                 desktop/openbox/autostart \
                 desktop/system-panel/negi-shell \
                 desktop/system-panel/negi_shell.py \
@@ -37,6 +38,18 @@ jobs:
               python3 tests/validate_repo.py
               ./scripts/check-env.sh
               ./scripts/build-iso.sh
+
+              echo "=== Verifying built ISO initramfs & squashfs ==="
+              mkdir -p /tmp/verify-iso
+              xorriso -osirrox on -indev build/negi-os-0.1-amd64.iso -extract /live /tmp/verify-iso/live -extract /boot/grub/grub.cfg /tmp/verify-iso/grub.cfg
+              INITRD=$(ls -1 /tmp/verify-iso/live/initrd.img-* | head -n 1)
+              lsinitramfs "$INITRD" > /tmp/initrd.list
+              grep -E "ntfs3\.ko" /tmp/initrd.list
+              grep -E "bin/ntfs-3g" /tmp/initrd.list
+              grep -E "sbin/mount\.ntfs" /tmp/initrd.list
+              grep -E "plymouth/themes/negi-os" /tmp/initrd.list
+              unsquashfs -s /tmp/verify-iso/live/filesystem.squashfs | grep -i "Compression zstd"
+              cat /tmp/verify-iso/grub.cfg
             '
 
       - name: Upload ISO artifact

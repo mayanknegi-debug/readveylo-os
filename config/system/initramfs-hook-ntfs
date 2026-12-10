@@ -1,0 +1,41 @@
+#!/bin/sh
+PREREQ=""
+prereqs() { echo "$PREREQ"; }
+case "$1" in
+  prereqs) prereqs; exit 0 ;;
+esac
+
+. /usr/share/initramfs-tools/hook-functions
+
+for mod in ntfs3 fuse exfat vfat loop iso9660 squashfs overlay ahci libahci sd_mod nvme vmd nls_utf8 nls_cp437 nls_iso8859-1; do
+  manual_add_modules "$mod" || true
+done
+
+if [ -x /usr/bin/ntfs-3g ]; then
+  copy_exec /usr/bin/ntfs-3g /bin
+elif [ -x /bin/ntfs-3g ]; then
+  copy_exec /bin/ntfs-3g /bin
+fi
+
+mkdir -p "${DESTDIR}/sbin"
+cat <<'EOF' > "${DESTDIR}/sbin/mount.ntfs"
+#!/bin/sh
+# Fast read-only NTFS mounter for Debian live-boot findiso on Windows NTFS partitions.
+DEV="$1"
+MNT="$2"
+shift 2
+
+modprobe -q ntfs3 2>/dev/null || true
+if /bin/mount -t ntfs3 -o ro,noatime "$DEV" "$MNT" 2>/dev/null; then
+  exit 0
+fi
+
+modprobe -q fuse 2>/dev/null || true
+if [ -x /bin/ntfs-3g ]; then
+  exec /bin/ntfs-3g "$DEV" "$MNT" -o ro
+fi
+
+exit 1
+EOF
+chmod 0755 "${DESTDIR}/sbin/mount.ntfs"
+cp -f "${DESTDIR}/sbin/mount.ntfs" "${DESTDIR}/sbin/mount.ntfs-3g"

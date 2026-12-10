@@ -1,0 +1,17 @@
+# Preload storage, filesystem, and live-boot modules for fast boot
+loop
+iso9660
+squashfs
+overlay
+ntfs3
+fuse
+exfat
+vfat
+nls_cp437
+nls_iso8859-1
+nls_utf8
+ahci
+libahci
+sd_mod
+nvme
+vmd
