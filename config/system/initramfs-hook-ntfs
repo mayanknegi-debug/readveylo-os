@@ -18,6 +18,8 @@ elif [ -x /bin/ntfs-3g ]; then
 fi
 
 mkdir -p "${DESTDIR}/sbin"
+rm -f "${DESTDIR}/sbin/mount.ntfs" "${DESTDIR}/sbin/mount.ntfs-3g" "${DESTDIR}/usr/sbin/mount.ntfs" "${DESTDIR}/usr/sbin/mount.ntfs-3g"
+
 cat <<'EOF' > "${DESTDIR}/sbin/mount.ntfs"
 #!/bin/sh
 # Fast read-only NTFS mounter for Debian live-boot findiso on Windows NTFS partitions.
@@ -33,9 +35,11 @@ fi
 modprobe -q fuse 2>/dev/null || true
 if [ -x /bin/ntfs-3g ]; then
   exec /bin/ntfs-3g "$DEV" "$MNT" -o ro
+elif [ -x /usr/bin/ntfs-3g ]; then
+  exec /usr/bin/ntfs-3g "$DEV" "$MNT" -o ro
 fi
 
 exit 1
 EOF
 chmod 0755 "${DESTDIR}/sbin/mount.ntfs"
-cp -f "${DESTDIR}/sbin/mount.ntfs" "${DESTDIR}/sbin/mount.ntfs-3g"
+ln -sf mount.ntfs "${DESTDIR}/sbin/mount.ntfs-3g"
