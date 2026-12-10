@@ -12,32 +12,32 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Debian Live Build dependencies
+      - name: Build NEGI OS 0.1 x86_64 ISO inside Debian Bookworm
         run: |
-          sudo apt-get update
-          sudo apt-get install -y live-build debootstrap xorriso squashfs-tools python3
-
-      - name: Ensure executable permissions and validate repository
-        run: |
-          chmod +x \
-            scripts/*.sh \
-            config/live-build/auto/* \
-            config/live-build/hooks/*.hook.chroot \
-            desktop/openbox/autostart \
-            desktop/system-panel/negi-shell \
-            desktop/system-panel/negi_shell.py \
-            applications/whatsapp/negi-whatsapp \
-            network/negi-wifi \
-            power/negi-power \
-            tests/verify-system.sh
-          python3 branding/generate_assets.py
-          python3 tests/validate_repo.py
-
-      - name: Check build environment
-        run: sudo ./scripts/check-env.sh
-
-      - name: Build NEGI OS 0.1 x86_64 ISO
-        run: sudo ./scripts/build-iso.sh
+          docker run --rm --privileged \
+            -v "${{ github.workspace }}:/workspace" \
+            -w /workspace \
+            debian:bookworm \
+            bash -lc '
+              set -euo pipefail
+              apt-get update
+              apt-get install -y live-build debootstrap xorriso squashfs-tools python3 ca-certificates dosfstools mtools grub-pc-bin grub-efi-amd64-bin
+              chmod +x \
+                scripts/*.sh \
+                config/live-build/auto/* \
+                config/live-build/hooks/* \
+                desktop/openbox/autostart \
+                desktop/system-panel/negi-shell \
+                desktop/system-panel/negi_shell.py \
+                applications/whatsapp/negi-whatsapp \
+                network/negi-wifi \
+                power/negi-power \
+                tests/verify-system.sh
+              python3 branding/generate_assets.py
+              python3 tests/validate_repo.py
+              ./scripts/check-env.sh
+              ./scripts/build-iso.sh
+            '
 
       - name: Upload ISO artifact
         uses: actions/upload-artifact@v4

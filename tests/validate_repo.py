@@ -22,6 +22,7 @@ LF_FILES = [
     "config/live-build/auto/clean",
     "config/live-build/auto/build",
     "config/live-build/hooks/0100-negi-os-setup.hook.chroot",
+    "config/live-build/hooks/0200-grub-menu.hook.binary",
     "config/system/skel-bash_profile",
     "config/system/skel-xinitrc",
     "desktop/openbox/autostart",

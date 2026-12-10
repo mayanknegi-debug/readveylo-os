@@ -49,11 +49,9 @@ cp -r "${ROOT_DIR}/branding/"* "${CHROOT_DIR}/usr/share/negi-os/branding/"
 # Plymouth boot theme
 cp -r "${ROOT_DIR}/boot/plymouth/"* "${CHROOT_DIR}/usr/share/plymouth/themes/negi-os/"
 
-# GRUB branding / config
-if [[ -d "${ROOT_DIR}/boot/grub" ]]; then
-  mkdir -p "${WORK_DIR}/config/includes.binary/boot/grub"
-  cp -r "${ROOT_DIR}/boot/grub/"* "${WORK_DIR}/config/includes.binary/boot/grub/"
-fi
+# GRUB branding/menu is applied safely by hooks/0200-grub-menu.hook.binary
+cp -f "${ROOT_DIR}/config/live-build/hooks/"*.hook.binary config/hooks/live/ 2>/dev/null || true
+chmod +x config/hooks/live/*.hook.* 2>/dev/null || true
 
 # Desktop (Openbox, Picom, System Panel, Wallpaper)
 cp -f "${ROOT_DIR}/desktop/openbox/rc.xml" "${CHROOT_DIR}/etc/xdg/openbox/rc.xml"
@@ -92,7 +90,7 @@ echo "[4/5] Building ISO (this may take 10-25 minutes depending on mirror speed)
 lb build
 
 echo "[5/5] Finalizing ISO artifact..."
-ISO_BUILT=$(ls -1 "${WORK_DIR}"/live-image-amd64.hybrid.iso 2>/dev/null || true)
+ISO_BUILT=$(ls -1 "${WORK_DIR}"/*.iso 2>/dev/null | head -n 1 || true)
 if [[ -z "${ISO_BUILT}" ]]; then
   echo "ERROR: Expected ISO not found in ${WORK_DIR}."
   exit 1
