@@ -11,7 +11,7 @@ lb config noauto \
   --apt-recommends false \
   --security false \
   --source false \
-  --debian-installer none \
+  --debian-installer false \
   --iso-application "NEGI OS" \
   --iso-publisher "NEGI SOLTECH (Mayank Negi)" \
   --iso-volume "NEGI_OS_0_1" \
