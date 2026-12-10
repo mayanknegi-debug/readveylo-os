@@ -1,4 +1,7 @@
 # Start Xorg + Openbox automatically on tty1
 if [ -z "${DISPLAY:-}" ] && [ "$(tty)" = "/dev/tty1" ]; then
-  exec startx -- -nolisten tcp vt1
+  startx -- -nolisten tcp vt1 >> "${HOME}/.xsession-errors" 2>&1
+  echo ""
+  echo "NEGI OS desktop session exited. Check ~/.xsession-errors for details."
+  echo "Run 'startx' to retry, or 'sudo systemctl reboot' to restart."
 fi

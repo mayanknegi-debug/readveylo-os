@@ -25,8 +25,13 @@ CSS = b"""
     box-shadow: none;
 }
 
-window, .negi-root {
+window {
     background-color: #000000;
+    color: #FFFFFF;
+}
+
+.negi-root {
+    background-color: transparent;
     color: #FFFFFF;
 }
 
@@ -165,15 +170,17 @@ def read_network_status() -> str:
 
 
 class DotMatrixCanvas(Gtk.DrawingArea):
-    """Draws the monochrome dot-matrix wallpaper and subtle NEGI OS geometric emblem."""
+    """Draws the monochrome dot-matrix wallpaper cached to an offscreen surface."""
 
     def __init__(self) -> None:
         super().__init__()
+        self._cache_surface = None
+        self._cache_size = (0, 0)
         self.connect("draw", self.on_draw)
 
-    def on_draw(self, widget: Gtk.Widget, cr: cairo.Context) -> bool:
-        alloc = widget.get_allocation()
-        w, h = alloc.width, alloc.height
+    def _build_surface(self, w: int, h: int) -> cairo.ImageSurface:
+        surf = cairo.ImageSurface(cairo.FORMAT_RGB24, max(1, w), max(1, h))
+        cr = cairo.Context(surf)
 
         # Pure black background
         cr.set_source_rgb(0.0, 0.0, 0.0)
@@ -203,7 +210,16 @@ class DotMatrixCanvas(Gtk.DrawingArea):
             cr.move_to(cx, cy)
             cr.line_to(cx, cy + arm * dy)
             cr.stroke()
+        return surf
 
+    def on_draw(self, widget: Gtk.Widget, cr: cairo.Context) -> bool:
+        alloc = widget.get_allocation()
+        w, h = alloc.width, alloc.height
+        if self._cache_surface is None or self._cache_size != (w, h):
+            self._cache_surface = self._build_surface(w, h)
+            self._cache_size = (w, h)
+        cr.set_source_surface(self._cache_surface, 0, 0)
+        cr.paint()
         return False
 
 
@@ -215,7 +231,12 @@ class NegiShellWindow(Gtk.Window):
         self.set_decorated(False)
         self.set_skip_taskbar_hint(True)
         self.set_skip_pager_hint(True)
-        self.fullscreen()
+        self.apply_monitor_geometry()
+
+        screen = Gdk.Screen.get_default()
+        if screen is not None:
+            screen.connect("size-changed", lambda *_: self.apply_monitor_geometry())
+            screen.connect("monitors-changed", lambda *_: self.apply_monitor_geometry())
 
         provider = Gtk.CssProvider()
         provider.load_from_data(CSS)
@@ -306,6 +327,20 @@ class NegiShellWindow(Gtk.Window):
         self.update_system_status()
         GLib.timeout_add_seconds(1, self.update_clock)
         GLib.timeout_add_seconds(5, self.update_system_status)
+
+    def apply_monitor_geometry(self) -> None:
+        display = Gdk.Display.get_default()
+        if display is not None:
+            mon = display.get_primary_monitor() or display.get_monitor(0)
+            if mon is not None:
+                geom = mon.get_geometry()
+                self.move(geom.x, geom.y)
+                self.resize(geom.width, geom.height)
+                return
+        screen = Gdk.Screen.get_default()
+        if screen is not None:
+            self.move(0, 0)
+            self.resize(screen.get_width(), screen.get_height())
 
     def spawn_detached(self, cmd: list[str]) -> None:
         try:

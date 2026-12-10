@@ -105,9 +105,8 @@
       <shade>no</shade>
       <skip_pager>yes</skip_pager>
       <skip_taskbar>yes</skip_taskbar>
-      <fullscreen>yes</fullscreen>
       <layer>below</layer>
-      <focus>no</focus>
+      <iconic>no</iconic>
     </application>
     <application class="Chromium" name="web.whatsapp.com">
       <decor>yes</decor>

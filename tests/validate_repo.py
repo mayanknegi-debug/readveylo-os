@@ -30,6 +30,7 @@ LF_FILES = [
     "config/system/skel-bash_profile",
     "config/system/skel-xinitrc",
     "desktop/openbox/autostart",
+    "desktop/openbox/menu.xml",
     "desktop/system-panel/negi-shell",
     "desktop/system-panel/negi_shell.py",
     "applications/whatsapp/negi-whatsapp",
@@ -62,12 +63,13 @@ def main() -> int:
             errors += 1
 
     xml_path = os.path.join(ROOT, "desktop/openbox/rc.xml")
-    try:
-        ET.parse(xml_path)
-        print("OK (xml): desktop/openbox/rc.xml")
-    except ET.ParseError as exc:
-        print(f"FAIL (xml): desktop/openbox/rc.xml: {exc}")
-        errors += 1
+    for xml_rel in ["desktop/openbox/rc.xml", "desktop/openbox/menu.xml"]:
+        try:
+            ET.parse(os.path.join(ROOT, xml_rel))
+            print(f"OK (xml): {xml_rel}")
+        except ET.ParseError as exc:
+            print(f"FAIL (xml): {xml_rel}: {exc}")
+            errors += 1
 
     for rel in PNG_FILES:
         p = os.path.join(ROOT, rel)

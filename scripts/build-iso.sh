@@ -58,8 +58,10 @@ chmod +x config/hooks/live/*.hook.* 2>/dev/null || true
 
 # Desktop (Openbox, Picom, System Panel, Wallpaper)
 cp -f "${ROOT_DIR}/desktop/openbox/rc.xml" "${CHROOT_DIR}/etc/xdg/openbox/rc.xml"
+cp -f "${ROOT_DIR}/desktop/openbox/menu.xml" "${CHROOT_DIR}/etc/xdg/openbox/menu.xml"
 cp -f "${ROOT_DIR}/desktop/openbox/autostart" "${CHROOT_DIR}/etc/xdg/openbox/autostart"
 cp -f "${ROOT_DIR}/desktop/openbox/rc.xml" "${CHROOT_DIR}/etc/skel/.config/openbox/rc.xml"
+cp -f "${ROOT_DIR}/desktop/openbox/menu.xml" "${CHROOT_DIR}/etc/skel/.config/openbox/menu.xml"
 cp -f "${ROOT_DIR}/desktop/openbox/autostart" "${CHROOT_DIR}/etc/skel/.config/openbox/autostart"
 chmod +x "${CHROOT_DIR}/etc/xdg/openbox/autostart" "${CHROOT_DIR}/etc/skel/.config/openbox/autostart"
 

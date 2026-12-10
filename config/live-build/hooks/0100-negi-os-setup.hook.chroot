@@ -3,7 +3,40 @@ set -e
 
 echo "=== NEGI OS Chroot Configuration Hook ==="
 
-# 1. Configure Plymouth theme and ensure splash never hangs on service failure
+# 1. Configure en_US.UTF-8 locale
+if [ -f /etc/locale.gen ]; then
+  sed -i 's/^# *en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen
+  locale-gen || true
+  update-locale LANG=en_US.UTF-8 || true
+fi
+
+# 2. Ensure standard user 'negi' (UID 1000) exists with /etc/skel desktop config & sudo
+if ! id -u negi >/dev/null 2>&1; then
+  useradd -m -u 1000 -s /bin/bash -c "NEGI OS User" negi
+fi
+usermod -a -G sudo,netdev,video,audio,plugdev,users negi 2>/dev/null || true
+echo "negi:negi" | chpasswd
+cp -a /etc/skel/. /home/negi/
+chown -R negi:negi /home/negi
+chmod 755 /home/negi/.xinitrc /home/negi/.config/openbox/autostart 2>/dev/null || true
+
+mkdir -p /etc/sudoers.d
+echo "negi ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/negi-os
+chmod 0440 /etc/sudoers.d/negi-os
+
+# Allow Xorg startup cleanly from tty1 console across Intel/modesetting/fbdev/vesa
+mkdir -p /etc/X11
+cat <<'EOF' > /etc/X11/Xwrapper.config
+allowed_users=console
+needs_root_rights=yes
+EOF
+
+# Prevent live-config 0140-xinit from creating its silent startx loop;
+# /home/negi/.bash_profile manages tty1 startx cleanly with logging.
+mkdir -p /var/lib/live/config
+touch /var/lib/live/config/xinit
+
+# 3. Configure Plymouth theme and ensure splash never hangs on service failure
 if command -v plymouth-set-default-theme >/dev/null 2>&1; then
   plymouth-set-default-theme negi-os || true
 fi
@@ -14,11 +47,11 @@ cat <<'EOF' > /etc/systemd/system/plymouth-quit-wait.service.d/timeout.conf
 TimeoutStartSec=4s
 EOF
 
-# 2. Enable essential services
+# 4. Enable essential services
 systemctl enable NetworkManager.service || true
 systemctl enable acpid.service || true
 
-# 3. Disable slow / unnecessary services & timers for fast boot and low idle RAM
+# 5. Disable slow / unnecessary services & timers for fast boot and low idle RAM
 for svc in \
   NetworkManager-wait-online.service \
   ModemManager.service \
@@ -36,7 +69,7 @@ for svc in \
   systemctl mask "$svc" 2>/dev/null || true
 done
 
-# 4. Security baseline: lock root login, enable UFW firewall
+# 6. Security baseline: lock root login, enable UFW firewall
 passwd -l root || true
 if command -v ufw >/dev/null 2>&1; then
   ufw default deny incoming || true
@@ -44,12 +77,12 @@ if command -v ufw >/dev/null 2>&1; then
   ufw --force enable || true
 fi
 
-# 5. Update font cache
+# 7. Update font cache
 if command -v fc-cache >/dev/null 2>&1; then
   fc-cache -f || true
 fi
 
-# 6. Rebuild initramfs with zstd, NTFS (ntfs3 + ntfs-3g), and Plymouth theme
+# 8. Rebuild initramfs with zstd, NTFS (ntfs-3g + fuse), and Plymouth theme
 if command -v update-initramfs >/dev/null 2>&1; then
   update-initramfs -u -k all
 fi

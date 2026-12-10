@@ -1,6 +1,8 @@
 #!/bin/sh
 # NEGI OS Openbox Autostart
 
+mkdir -p "${HOME}/.local/share/negi-os"
+
 # Pure black root background before desktop shell renders
 xsetroot -solid "#000000" &
 
@@ -13,5 +15,10 @@ if command -v picom >/dev/null 2>&1; then
   picom --config /etc/xdg/picom/picom.conf -b || true
 fi
 
-# Start NEGI OS monochrome desktop shell (clock, date, status bar, WhatsApp & power launchers)
-negi-shell &
+# Start NEGI OS monochrome desktop shell (auto-restart if it ever exits)
+(
+  while true; do
+    negi-shell >> "${HOME}/.local/share/negi-os/shell.log" 2>&1
+    sleep 1
+  done
+) &

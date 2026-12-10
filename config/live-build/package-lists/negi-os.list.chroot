@@ -4,11 +4,14 @@
 live-boot
 live-config
 live-config-systemd
+user-setup
+locales
 systemd-sysv
 sudo
 polkitd
 pkexec
 dbus-x11
+dbus-user-session
 acpid
 upower
 ntfs-3g

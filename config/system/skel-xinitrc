@@ -1,5 +1,12 @@
 #!/bin/sh
-if command -v dbus-update-activation-environment >/dev/null 2>&1; then
-  dbus-update-activation-environment --systemd DISPLAY XAUTHORITY
+mkdir -p "${HOME}/.local/share/negi-os"
+
+if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ] && command -v dbus-run-session >/dev/null 2>&1; then
+  exec dbus-run-session -- openbox-session
 fi
+
+if command -v dbus-update-activation-environment >/dev/null 2>&1; then
+  dbus-update-activation-environment --systemd DISPLAY XAUTHORITY >/dev/null 2>&1 || true
+fi
+
 exec openbox-session
