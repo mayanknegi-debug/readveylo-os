@@ -66,14 +66,18 @@ cp -f "${ROOT_DIR}/desktop/openbox/autostart" "${CHROOT_DIR}/etc/skel/.config/op
 chmod +x "${CHROOT_DIR}/etc/xdg/openbox/autostart" "${CHROOT_DIR}/etc/skel/.config/openbox/autostart"
 
 cp -f "${ROOT_DIR}/desktop/picom/picom.conf" "${CHROOT_DIR}/etc/xdg/picom/picom.conf"
+cp -f "${ROOT_DIR}/desktop/picom/picom-glx.conf" "${CHROOT_DIR}/etc/xdg/picom/picom-glx.conf"
+cp -f "${ROOT_DIR}/desktop/picom/negi-compositor" "${CHROOT_DIR}/usr/local/bin/negi-compositor"
 cp -f "${ROOT_DIR}/desktop/system-panel/negi_shell.py" "${CHROOT_DIR}/usr/local/lib/negi-os/negi_shell.py"
 cp -f "${ROOT_DIR}/desktop/system-panel/negi-shell" "${CHROOT_DIR}/usr/local/bin/negi-shell"
-chmod +x "${CHROOT_DIR}/usr/local/bin/negi-shell" "${CHROOT_DIR}/usr/local/lib/negi-os/negi_shell.py"
+chmod +x "${CHROOT_DIR}/usr/local/bin/negi-compositor" "${CHROOT_DIR}/usr/local/bin/negi-shell" "${CHROOT_DIR}/usr/local/lib/negi-os/negi_shell.py"
 
-# Applications (WhatsApp Web launcher)
+# Applications (Chromium Browser & WhatsApp Web launchers)
+cp -f "${ROOT_DIR}/applications/browser/negi-browser" "${CHROOT_DIR}/usr/local/bin/negi-browser"
+cp -f "${ROOT_DIR}/applications/browser/negi-browser.desktop" "${CHROOT_DIR}/usr/share/applications/negi-browser.desktop"
 cp -f "${ROOT_DIR}/applications/whatsapp/negi-whatsapp" "${CHROOT_DIR}/usr/local/bin/negi-whatsapp"
 cp -f "${ROOT_DIR}/applications/whatsapp/negi-whatsapp.desktop" "${CHROOT_DIR}/usr/share/applications/negi-whatsapp.desktop"
-chmod +x "${CHROOT_DIR}/usr/local/bin/negi-whatsapp"
+chmod +x "${CHROOT_DIR}/usr/local/bin/negi-browser" "${CHROOT_DIR}/usr/local/bin/negi-whatsapp"
 
 # Network & Power helpers
 cp -f "${ROOT_DIR}/network/negi-wifi" "${CHROOT_DIR}/usr/local/bin/negi-wifi"

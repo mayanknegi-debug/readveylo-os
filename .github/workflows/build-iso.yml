@@ -28,8 +28,10 @@ jobs:
                 config/live-build/hooks/* \
                 config/system/initramfs-hook-ntfs \
                 desktop/openbox/autostart \
+                desktop/picom/negi-compositor \
                 desktop/system-panel/negi-shell \
                 desktop/system-panel/negi_shell.py \
+                applications/browser/negi-browser \
                 applications/whatsapp/negi-whatsapp \
                 network/negi-wifi \
                 power/negi-power \
@@ -59,8 +61,11 @@ jobs:
               test -f /tmp/verify-rootfs/home/negi/.config/openbox/rc.xml
               test -f /tmp/verify-rootfs/home/negi/.config/openbox/menu.xml
               test -f /tmp/verify-rootfs/etc/X11/Xwrapper.config
+              test -x /tmp/verify-rootfs/usr/local/bin/negi-browser
+              test -x /tmp/verify-rootfs/usr/local/bin/negi-compositor
+              chroot /tmp/verify-rootfs which chromium pcmanfm mousepad gpicview lxterminal picom glxinfo
 
-              Xvfb :99 -screen 0 1280x720x24 >/tmp/xvfb.log 2>&1 &
+              Xvfb :99 -screen 0 1366x768x24 >/tmp/xvfb.log 2>&1 &
               XVFB_PID=$!
               sleep 1
               mkdir -p /tmp/verify-rootfs/tmp/.X11-unix
@@ -76,20 +81,23 @@ jobs:
               WIFI_RC=$?
               chroot /tmp/verify-rootfs su - negi -c "DISPLAY=:99 timeout 2 negi-whatsapp >/tmp/wa.log 2>&1"
               WA_RC=$?
+              chroot /tmp/verify-rootfs su - negi -c "DISPLAY=:99 timeout 2 picom --config /etc/xdg/picom/picom.conf >/tmp/picom.log 2>&1"
+              PICOM_RC=$?
               set -e
 
-              cat /tmp/verify-rootfs/tmp/shell.log /tmp/verify-rootfs/tmp/power.log /tmp/verify-rootfs/tmp/wifi.log /tmp/verify-rootfs/tmp/wa.log || true
+              cat /tmp/verify-rootfs/tmp/shell.log /tmp/verify-rootfs/tmp/power.log /tmp/verify-rootfs/tmp/wifi.log /tmp/verify-rootfs/tmp/wa.log /tmp/verify-rootfs/tmp/picom.log || true
               ! grep -qE "Traceback|TypeError|AttributeError|NameError|ImportError|ModuleNotFoundError" /tmp/verify-rootfs/tmp/shell.log /tmp/verify-rootfs/tmp/power.log /tmp/verify-rootfs/tmp/wifi.log /tmp/verify-rootfs/tmp/wa.log
 
               umount /tmp/verify-rootfs/proc || true
               umount /tmp/verify-rootfs/tmp/.X11-unix || true
               kill $XVFB_PID || true
 
-              echo "GUI smoke test exit codes (124=running cleanly): shell=$SHELL_RC power=$POWER_RC wifi=$WIFI_RC wa=$WA_RC"
+              echo "GUI smoke test exit codes (124=running cleanly): shell=$SHELL_RC power=$POWER_RC wifi=$WIFI_RC wa=$WA_RC picom=$PICOM_RC"
               test "$SHELL_RC" -eq 124
               test "$POWER_RC" -eq 124
               test "$WIFI_RC" -eq 124
               test "$WA_RC" -eq 124
+              test "$PICOM_RC" -eq 124
             '
 
       - name: Upload ISO artifact

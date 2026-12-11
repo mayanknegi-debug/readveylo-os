@@ -12,6 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PYTHON_FILES = [
     "branding/generate_assets.py",
     "desktop/system-panel/negi_shell.py",
+    "applications/browser/negi-browser",
     "applications/whatsapp/negi-whatsapp",
     "network/negi-wifi",
     "power/negi-power",
@@ -31,8 +32,10 @@ LF_FILES = [
     "config/system/skel-xinitrc",
     "desktop/openbox/autostart",
     "desktop/openbox/menu.xml",
+    "desktop/picom/negi-compositor",
     "desktop/system-panel/negi-shell",
     "desktop/system-panel/negi_shell.py",
+    "applications/browser/negi-browser",
     "applications/whatsapp/negi-whatsapp",
     "network/negi-wifi",
     "power/negi-power",

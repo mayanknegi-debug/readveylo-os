@@ -33,6 +33,8 @@ xserver-xorg-video-vesa
 xinit
 openbox
 picom
+mesa-utils
+libgl1-mesa-dri
 x11-xserver-utils
 xdotool
 
@@ -66,13 +68,26 @@ firmware-atheros
 pipewire
 pipewire-alsa
 pipewire-pulse
+pulseaudio-utils
 wireplumber
 alsa-utils
 
-# Minimal maintenance utilities
+# File system, browser utilities & desktop apps
 pcmanfm
+gvfs
+gvfs-backends
+udisks2
+dosfstools
+exfatprogs
+xarchiver
+unzip
+zip
+mousepad
+gpicview
 lxterminal
 nano
+curl
+wget
 
 # Security & updates
 ufw

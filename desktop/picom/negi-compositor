@@ -1,0 +1,25 @@
+#!/bin/sh
+# NEGI OS Compositor Launcher — selects hardware GLX blur+fade or fast XRender fade fallback.
+
+pkill -x picom 2>/dev/null || true
+
+REDUCED_FLAG="${HOME}/.config/negi-os/reduced-motion"
+if [ -f "${REDUCED_FLAG}" ]; then
+  exit 0
+fi
+
+command -v picom >/dev/null 2>&1 || exit 0
+
+USE_GLX=0
+if command -v glxinfo >/dev/null 2>&1; then
+  GLX_OUT=$(glxinfo -B 2>/dev/null || true)
+  if echo "${GLX_OUT}" | grep -qi "direct rendering: yes" && ! echo "${GLX_OUT}" | grep -qiE "llvmpipe|softpipe|swrast"; then
+    USE_GLX=1
+  fi
+fi
+
+if [ "${USE_GLX}" -eq 1 ] && [ -f /etc/xdg/picom/picom-glx.conf ]; then
+  picom --experimental-backends --config /etc/xdg/picom/picom-glx.conf -b || picom --config /etc/xdg/picom/picom.conf -b || true
+else
+  picom --config /etc/xdg/picom/picom.conf -b || true
+fi

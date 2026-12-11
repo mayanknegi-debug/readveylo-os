@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Chromium Web Browser
+Comment=Browse the web with open-source Chromium
+Exec=/usr/local/bin/negi-browser %U
+Terminal=false
+Categories=Network;WebBrowser;
+StartupNotify=true
