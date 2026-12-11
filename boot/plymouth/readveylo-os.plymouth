@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=ReadVeylo OS
+Description=ReadVeylo OS Alpha 0.1.0 boot splash by NEGI SOLTECH
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/readveylo-os
+ScriptFile=/usr/share/plymouth/themes/readveylo-os/readveylo-os.script

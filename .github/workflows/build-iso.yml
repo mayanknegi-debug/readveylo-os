@@ -1,4 +1,4 @@
-name: Build NEGI OS ISO
+name: Build ReadVeylo OS Alpha ISO
 
 on:
   workflow_dispatch:
@@ -12,7 +12,21 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Build and verify NEGI OS 0.1 x86_64 ISO inside Debian Bookworm
+      - name: Build ReadVeylo Workspace Debian Package (.deb) inside Debian Bookworm
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}:/workspace" \
+            -w /workspace \
+            node:22-bookworm \
+            bash -lc '
+              set -euo pipefail
+              apt-get update
+              apt-get install -y dpkg fakeroot xz-utils
+              chmod +x scripts/build-workspace-deb.sh
+              ./scripts/build-workspace-deb.sh
+            '
+
+      - name: Build and verify ReadVeylo OS Alpha 0.1.0 amd64 ISO inside Debian Bookworm
         run: |
           docker run --rm --privileged \
             -v "${{ github.workspace }}:/workspace" \
@@ -21,51 +35,53 @@ jobs:
             bash -lc '
               set -euo pipefail
               apt-get update
-              apt-get install -y live-build debootstrap xorriso squashfs-tools initramfs-tools-core zstd python3 ca-certificates dosfstools mtools grub-pc-bin grub-efi-amd64-bin xvfb xauth
+              apt-get install -y live-build debootstrap xorriso squashfs-tools initramfs-tools-core zstd python3 ca-certificates dosfstools mtools grub-pc-bin grub-efi-amd64-bin xvfb xauth dbus-x11
               chmod +x \
                 scripts/*.sh \
                 config/live-build/auto/* \
                 config/live-build/hooks/* \
                 config/system/initramfs-hook-ntfs \
-                desktop/openbox/autostart \
-                desktop/picom/negi-compositor \
-                desktop/system-panel/negi-shell \
-                desktop/system-panel/negi_shell.py \
-                applications/browser/negi-browser \
-                applications/whatsapp/negi-whatsapp \
-                network/negi-wifi \
-                power/negi-power \
+                desktop/applications/readveylo-desktop-init \
+                desktop/applications/readveylo-about \
                 tests/verify-system.sh
+
               python3 branding/generate_assets.py
               python3 tests/validate_repo.py
               ./scripts/check-env.sh
               ./scripts/build-iso.sh
 
-              echo "=== Verifying built ISO initramfs & squashfs ==="
+              echo "=== Verifying built ISO initramfs, GRUB & zstd SquashFS ==="
               mkdir -p /tmp/verify-iso /tmp/verify-rootfs
-              xorriso -osirrox on -indev build/negi-os-0.1-amd64.iso -extract /live /tmp/verify-iso/live -extract /boot/grub/grub.cfg /tmp/verify-iso/grub.cfg
+              xorriso -osirrox on -indev build/readveylo-os-alpha-0.1.0-amd64.iso -extract /live /tmp/verify-iso/live -extract /boot/grub/grub.cfg /tmp/verify-iso/grub.cfg
               INITRD=$(ls -1 /tmp/verify-iso/live/initrd.img-* | head -n 1)
               lsinitramfs "$INITRD" > /tmp/initrd.list
               grep -E "fuse\.ko" /tmp/initrd.list
               grep -E "bin/ntfs-3g" /tmp/initrd.list
               grep -E "sbin/mount\.ntfs" /tmp/initrd.list
-              grep -E "plymouth/themes/negi-os" /tmp/initrd.list
+              grep -E "plymouth/themes/readveylo-os" /tmp/initrd.list
               unsquashfs -s /tmp/verify-iso/live/filesystem.squashfs | grep -i "Compression zstd"
 
-              echo "=== Verifying desktop rootfs & X11 GUI startup ==="
+              echo "=== Verifying LightDM, XFCE4 & ReadVeylo Workspace inside SquashFS ==="
               unsquashfs -d /tmp/verify-rootfs /tmp/verify-iso/live/filesystem.squashfs
-              chroot /tmp/verify-rootfs id negi
-              test -f /tmp/verify-rootfs/home/negi/.bash_profile
-              test -x /tmp/verify-rootfs/home/negi/.xinitrc
-              test -x /tmp/verify-rootfs/home/negi/.config/openbox/autostart
-              test -f /tmp/verify-rootfs/home/negi/.config/openbox/rc.xml
-              test -f /tmp/verify-rootfs/home/negi/.config/openbox/menu.xml
-              test -f /tmp/verify-rootfs/etc/X11/Xwrapper.config
-              test -x /tmp/verify-rootfs/usr/local/bin/negi-browser
-              test -x /tmp/verify-rootfs/usr/local/bin/negi-compositor
-              chroot /tmp/verify-rootfs which chromium pcmanfm mousepad gpicview lxterminal picom glxinfo
+              chroot /tmp/verify-rootfs id readveylo
+              grep -q "ReadVeylo OS" /tmp/verify-rootfs/etc/os-release
+              test -f /tmp/verify-rootfs/etc/lightdm/lightdm.conf.d/20-readveylo-os.conf
+              test -f /tmp/verify-rootfs/etc/lightdm/lightdm-gtk-greeter.conf
+              test -f /tmp/verify-rootfs/usr/share/applications/readveylo-workspace.desktop
+              test -f /tmp/verify-rootfs/usr/share/applications/readveylo-about.desktop
+              test -x /tmp/verify-rootfs/usr/local/bin/readveylo-desktop-init
+              test -x /tmp/verify-rootfs/usr/local/bin/readveylo-about
+              chroot /tmp/verify-rootfs systemctl is-enabled lightdm.service
+              test "$(chroot /tmp/verify-rootfs systemctl get-default)" = "graphical.target"
+              chroot /tmp/verify-rootfs which lightdm xfce4-session xfwm4 xfce4-panel xfdesktop thunar xfce4-terminal mousepad atril ristretto synaptic chromium nm-applet
+              test -x /tmp/verify-rootfs/opt/ReadVeylo\ Workspace/readveylo-workspace || chroot /tmp/verify-rootfs which readveylo-workspace
 
-              mkdir -p /tmp/.X11-unix /tmp/verify-rootfs/tmp/.X11-unix
+              echo "=== Checking shared library linkage for ReadVeylo Workspace ==="
+              chroot /tmp/verify-rootfs bash -c "ldd \"/opt/ReadVeylo Workspace/readveylo-workspace\" | tee /tmp/ws-ldd.log && ! grep -q \"not found\" /tmp/ws-ldd.log"
+
+              echo "=== Running headless Xvfb GUI smoke tests ==="
+              mkdir -p /tmp/.X11-unix /tmp/verify-rootfs/tmp/.X11-unix /tmp/verify-rootfs/dev/shm
+              chmod 1777 /tmp/verify-rootfs/tmp /tmp/verify-rootfs/dev/shm
               Xvfb :99 -screen 0 1366x768x24 >/tmp/xvfb.log 2>&1 &
               XVFB_PID=$!
               for _w in $(seq 1 20); do
@@ -74,40 +90,53 @@ jobs:
               done
               mount --bind /tmp/.X11-unix /tmp/verify-rootfs/tmp/.X11-unix
               mount -t proc proc /tmp/verify-rootfs/proc
+              mount -t tmpfs tmpfs /tmp/verify-rootfs/dev/shm
+              touch /tmp/verify-rootfs/dev/urandom
+              mount --bind /dev/urandom /tmp/verify-rootfs/dev/urandom
 
               set +e
-              chroot /tmp/verify-rootfs su - negi -c "DISPLAY=:99 timeout 3 negi-shell >/tmp/shell.log 2>&1"
-              SHELL_RC=$?
-              chroot /tmp/verify-rootfs su - negi -c "DISPLAY=:99 timeout 2 negi-power >/tmp/power.log 2>&1"
-              POWER_RC=$?
-              chroot /tmp/verify-rootfs su - negi -c "DISPLAY=:99 timeout 2 negi-wifi >/tmp/wifi.log 2>&1"
-              WIFI_RC=$?
-              chroot /tmp/verify-rootfs su - negi -c "DISPLAY=:99 timeout 2 negi-whatsapp >/tmp/wa.log 2>&1"
-              WA_RC=$?
-              chroot /tmp/verify-rootfs su - negi -c "DISPLAY=:99 timeout 2 picom --config /etc/xdg/picom/picom.conf >/tmp/picom.log 2>&1"
-              PICOM_RC=$?
+              chroot /tmp/verify-rootfs su - readveylo -c "DISPLAY=:99 timeout 3 dbus-run-session -- xfwm4 >/tmp/xfwm4.log 2>&1"
+              XFWM_RC=$?
+              chroot /tmp/verify-rootfs su - readveylo -c "DISPLAY=:99 timeout 3 dbus-run-session -- xfce4-panel >/tmp/panel.log 2>&1"
+              PANEL_RC=$?
+              chroot /tmp/verify-rootfs su - readveylo -c "DISPLAY=:99 timeout 2 readveylo-about >/tmp/about.log 2>&1"
+              ABOUT_RC=$?
+              chroot /tmp/verify-rootfs su - readveylo -c "DISPLAY=:99 timeout 4 dbus-run-session -- readveylo-workspace --no-sandbox >/tmp/ws.log 2>&1"
+              WS_RC=$?
               set -e
 
-              cat /tmp/verify-rootfs/tmp/shell.log /tmp/verify-rootfs/tmp/power.log /tmp/verify-rootfs/tmp/wifi.log /tmp/verify-rootfs/tmp/wa.log /tmp/verify-rootfs/tmp/picom.log || true
-              ! grep -qE "Traceback|TypeError|AttributeError|NameError|ImportError|ModuleNotFoundError" /tmp/verify-rootfs/tmp/shell.log /tmp/verify-rootfs/tmp/power.log /tmp/verify-rootfs/tmp/wifi.log /tmp/verify-rootfs/tmp/wa.log
+              echo "=== Smoke test logs ==="
+              cat /tmp/verify-rootfs/tmp/xfwm4.log /tmp/verify-rootfs/tmp/panel.log /tmp/verify-rootfs/tmp/about.log /tmp/verify-rootfs/tmp/ws.log || true
+              ! grep -qE "Traceback|SyntaxError|ImportError|error while loading shared libraries" /tmp/verify-rootfs/tmp/about.log /tmp/verify-rootfs/tmp/ws.log
 
+              umount /tmp/verify-rootfs/dev/urandom || true
+              umount /tmp/verify-rootfs/dev/shm || true
               umount /tmp/verify-rootfs/proc || true
               umount /tmp/verify-rootfs/tmp/.X11-unix || true
               kill $XVFB_PID || true
 
-              echo "GUI smoke test exit codes (124=running cleanly): shell=$SHELL_RC power=$POWER_RC wifi=$WIFI_RC wa=$WA_RC picom=$PICOM_RC"
-              test "$SHELL_RC" -eq 124
-              test "$POWER_RC" -eq 124
-              test "$WIFI_RC" -eq 124
-              test "$WA_RC" -eq 124
-              test "$PICOM_RC" -eq 124
+              echo "GUI smoke exit codes (124=running cleanly): xfwm4=$XFWM_RC panel=$PANEL_RC about=$ABOUT_RC workspace=$WS_RC"
+              test "$XFWM_RC" -eq 124
+              test "$PANEL_RC" -eq 124
+              test "$ABOUT_RC" -eq 124
+              test "$WS_RC" -eq 124
             '
 
-      - name: Upload ISO artifact
+      - name: Upload ReadVeylo Workspace Debian package
         uses: actions/upload-artifact@v4
         with:
-          name: negi-os-0.1-amd64-iso
+          name: readveylo-workspace-deb
           path: |
-            build/negi-os-0.1-amd64.iso
-            build/negi-os-0.1-amd64.iso.sha256
+            build/packages/readveylo-workspace_1.0.0_amd64.deb
+            build/packages/readveylo-workspace_1.0.0_amd64.deb.sha256
+          retention-days: 14
+
+      - name: Upload ReadVeylo OS Alpha ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: readveylo-os-alpha-0.1.0-amd64-iso
+          path: |
+            build/readveylo-os-alpha-0.1.0-amd64.iso
+            build/readveylo-os-alpha-0.1.0-amd64.iso.sha256
+            build/readveylo-os-alpha-0.1.0-amd64.iso.metadata.json
           retention-days: 14

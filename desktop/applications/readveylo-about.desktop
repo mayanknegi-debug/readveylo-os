@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=About ReadVeylo OS
+Comment=System information, version details, and quick settings
+Exec=/usr/local/bin/readveylo-about
+Icon=/usr/share/readveylo-os/branding/logo/readveylo-mark-64.png
+Categories=System;Settings;
+Terminal=false
+StartupNotify=true

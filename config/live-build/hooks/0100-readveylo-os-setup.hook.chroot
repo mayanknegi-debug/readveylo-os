@@ -1,0 +1,136 @@
+#!/bin/sh
+set -e
+
+echo "=== ReadVeylo OS Chroot Configuration Hook ==="
+
+# 1. Configure en_US.UTF-8 locale
+if [ -f /etc/locale.gen ]; then
+  sed -i 's/^# *en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen
+  locale-gen || true
+  update-locale LANG=en_US.UTF-8 || true
+fi
+
+# 2. Configure /etc/os-release and /etc/lsb-release cleanly while keeping Debian derivatives info
+cat <<'EOF' > /etc/os-release
+PRETTY_NAME="ReadVeylo OS Alpha 0.1.0 (Debian Bookworm)"
+NAME="ReadVeylo OS"
+VERSION_ID="0.1.0-alpha"
+VERSION="Alpha 0.1.0"
+VERSION_CODENAME=bookworm
+ID=readveylo
+ID_LIKE=debian
+HOME_URL="https://www.readveylo.site/"
+EOF
+
+cat <<'EOF' > /etc/lsb-release
+DISTRIB_ID=ReadVeylo
+DISTRIB_RELEASE=0.1.0
+DISTRIB_CODENAME=bookworm
+DISTRIB_DESCRIPTION="ReadVeylo OS Alpha 0.1.0 (NEGI SOLTECH)"
+EOF
+
+# 3. Ensure default user 'readveylo' (UID 1000) exists with XFCE skeleton config & sudo
+if ! id -u readveylo >/dev/null 2>&1; then
+  useradd -m -u 1000 -s /bin/bash -c "ReadVeylo User" readveylo
+fi
+usermod -a -G sudo,netdev,video,audio,plugdev,users readveylo 2>/dev/null || true
+echo "readveylo:readveylo" | chpasswd
+
+mkdir -p /etc/skel/.config/xfce4/panel \
+         /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml \
+         /etc/skel/.config/xfce4/terminal \
+         /etc/skel/.config/gtk-3.0
+
+# Stage panel launcher copies from installed .desktop files so XFCE panel pins resolve reliably
+for pair in \
+  "launcher-2:readveylo-workspace.desktop" \
+  "launcher-3:chromium.desktop" \
+  "launcher-4:thunar.desktop" \
+  "launcher-5:xfce4-terminal.desktop"; do
+  LDIR="${pair%%:*}"
+  DF="${pair##*:}"
+  mkdir -p "/etc/skel/.config/xfce4/panel/${LDIR}"
+  if [ -f "/usr/share/applications/${DF}" ]; then
+    cp -f "/usr/share/applications/${DF}" "/etc/skel/.config/xfce4/panel/${LDIR}/${DF}"
+  fi
+done
+
+cp -a /etc/skel/. /home/readveylo/
+chown -R readveylo:readveylo /home/readveylo
+
+mkdir -p /etc/sudoers.d
+echo "readveylo ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/readveylo-os
+chmod 0440 /etc/sudoers.d/readveylo-os
+
+# 4. Ensure /usr/local/bin/readveylo-workspace exists if electron-builder placed binary in /opt
+if ! command -v readveylo-workspace >/dev/null 2>&1; then
+  if [ -x "/opt/ReadVeylo Workspace/readveylo-workspace" ]; then
+    ln -sf "/opt/ReadVeylo Workspace/readveylo-workspace" /usr/local/bin/readveylo-workspace
+  fi
+fi
+
+# 5. Graphical target & LightDM display manager setup
+systemctl set-default graphical.target || true
+systemctl enable lightdm.service || true
+
+mkdir -p /etc/X11
+cat <<'EOF' > /etc/X11/Xwrapper.config
+allowed_users=anybody
+needs_root_rights=yes
+EOF
+
+# 6. Configure Plymouth theme & non-hanging transition into LightDM
+if command -v plymouth-set-default-theme >/dev/null 2>&1; then
+  plymouth-set-default-theme readveylo-os || true
+fi
+
+mkdir -p /etc/systemd/system/plymouth-quit-wait.service.d
+cat <<'EOF' > /etc/systemd/system/plymouth-quit-wait.service.d/timeout.conf
+[Service]
+TimeoutStartSec=5s
+EOF
+
+# 7. Essential services & non-essential boot noise masking
+systemctl enable NetworkManager.service || true
+systemctl enable acpid.service || true
+
+for svc in \
+  NetworkManager-wait-online.service \
+  ModemManager.service \
+  cups.service \
+  cups-browsed.service \
+  avahi-daemon.service \
+  apt-daily.timer \
+  apt-daily-upgrade.timer \
+  man-db.timer \
+  e2scrub_all.timer \
+  fstrim.timer \
+  dpkg-db-backup.timer; do
+  systemctl disable "$svc" 2>/dev/null || true
+  systemctl mask "$svc" 2>/dev/null || true
+done
+
+# 8. Security baseline: lock root account, enable UFW default-deny incoming
+passwd -l root || true
+if command -v ufw >/dev/null 2>&1; then
+  ufw default deny incoming || true
+  ufw default allow outgoing || true
+  ufw --force enable || true
+fi
+
+# 9. Update icon, desktop, font caches & initramfs (zstd + NTFS + Plymouth)
+if command -v update-desktop-database >/dev/null 2>&1; then
+  update-desktop-database -q /usr/share/applications || true
+fi
+if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+  gtk-update-icon-cache -q /usr/share/icons/hicolor || true
+  gtk-update-icon-cache -q /usr/share/icons/Papirus-Dark 2>/dev/null || true
+fi
+if command -v fc-cache >/dev/null 2>&1; then
+  fc-cache -f || true
+fi
+if command -v update-initramfs >/dev/null 2>&1; then
+  update-initramfs -u -k all
+fi
+
+echo "=== ReadVeylo OS Chroot Hook Complete ==="

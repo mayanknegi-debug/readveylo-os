@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "=== NEGI OS Build Environment Check ==="
+echo "=== ReadVeylo OS Build Environment Check ==="
 
 if [[ "$(uname -s)" != "Linux" ]]; then
-  echo "ERROR: Debian Live Build requires a Linux host (native Linux, Linux VM, or WSL2)."
+  echo "ERROR: Debian Live Build requires a Linux host (native Linux, Linux VM, or container)."
   echo "Detected OS: $(uname -s)"
   exit 1
 fi

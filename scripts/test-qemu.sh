@@ -3,7 +3,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
-ISO_PATH="${1:-${ROOT_DIR}/build/negi-os-0.1-amd64.iso}"
+ISO_PATH="${1:-${ROOT_DIR}/build/readveylo-os-alpha-0.1.0-amd64.iso}"
 
 if [[ ! -f "${ISO_PATH}" ]]; then
   echo "ERROR: ISO not found at ${ISO_PATH}"
@@ -21,7 +21,7 @@ if [[ -r /dev/kvm && -w /dev/kvm ]]; then
   KVM_FLAGS="-enable-kvm -cpu host"
 else
   echo "WARNING: /dev/kvm not accessible; falling back to TCG software emulation (slower)."
-  KVM_FLAGS="-cpu max"
+  KVM_FLAGS="-cpu qemu64"
 fi
 
 echo "Booting ${ISO_PATH} in QEMU (4 GB RAM, 2 vCPUs, user-mode networking)..."

@@ -1,0 +1,24 @@
+/* ReadVeylo OS GTK3 Accent & Panel Tweaks */
+.xfce4-panel {
+  background-color: #141821;
+  border-bottom: 1px solid #283040;
+}
+
+.xfce4-panel button {
+  border-radius: 6px;
+}
+
+.xfce4-panel button:hover {
+  background-color: #1f2737;
+}
+
+.xfce4-panel button:checked {
+  background-color: #1e3a8a;
+  color: #ffffff;
+}
+
+#whiskermenu-window {
+  background-color: #141821;
+  border: 1px solid #283040;
+  border-radius: 10px;
+}

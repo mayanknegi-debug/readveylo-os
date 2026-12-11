@@ -1,0 +1,73 @@
+# ReadVeylo OS Plymouth Boot Splash Script
+# Deep Slate (#0f1218) backdrop, centered ReadVeylo geometric badge, and Cobalt 5-dot pulse.
+
+Window.SetBackgroundTopColor(0.059, 0.071, 0.094);
+Window.SetBackgroundBottomColor(0.059, 0.071, 0.094);
+
+screen_w = Window.GetWidth();
+screen_h = Window.GetHeight();
+cx = screen_w / 2;
+cy = screen_h / 2 - 44;
+
+logo_img = Image("logo.png");
+logo_sprite = Sprite(logo_img);
+logo_sprite.SetPosition(cx - logo_img.GetWidth() / 2, cy - logo_img.GetHeight() / 2, 10);
+logo_sprite.SetOpacity(0.0);
+
+title_img = Image.Text("ReadVeylo OS", 0.949, 0.957, 0.973, 1.0, "Inter SemiBold 20");
+sub_img = Image.Text("NEGI SOLTECH", 0.557, 0.596, 0.671, 1.0, "Inter 10");
+
+title_sprite = Sprite(title_img);
+title_sprite.SetPosition(cx - title_img.GetWidth() / 2, cy + 84, 10);
+title_sprite.SetOpacity(0.0);
+
+sub_sprite = Sprite(sub_img);
+sub_sprite.SetPosition(cx - sub_img.GetWidth() / 2, cy + 116, 10);
+sub_sprite.SetOpacity(0.0);
+
+dot_img = Image("dot.png");
+dot_dim_img = Image("dot-dim.png");
+num_loader = 5;
+for (i = 0; i < num_loader; i++) {
+    loader[i].dim_sprite = Sprite(dot_dim_img);
+    loader[i].dim_sprite.SetPosition(cx + (i - 2) * 18 - dot_dim_img.GetWidth() / 2, cy + 152, 10);
+    loader[i].dim_sprite.SetOpacity(0.65);
+
+    loader[i].act_sprite = Sprite(dot_img);
+    loader[i].act_sprite.SetPosition(cx + (i - 2) * 18 - dot_img.GetWidth() / 2, cy + 152, 11);
+    loader[i].act_sprite.SetOpacity(0.0);
+}
+
+msg_sprite = Sprite();
+msg_sprite.SetPosition(cx, screen_h - 48, 20);
+
+tick = 0;
+
+fun refresh_callback() {
+    tick++;
+    fade = tick / 28.0;
+    if (fade > 1.0) fade = 1.0;
+
+    logo_sprite.SetOpacity(fade);
+    title_sprite.SetOpacity(fade);
+    sub_sprite.SetOpacity(fade);
+
+    active_idx = Math.Int((tick / 8) % num_loader);
+    for (i = 0; i < num_loader; i++) {
+        if (i == active_idx) {
+            loader[i].act_sprite.SetOpacity(fade);
+        } else {
+            loader[i].act_sprite.SetOpacity(0.0);
+        }
+    }
+}
+
+Plymouth.SetRefreshFunction(refresh_callback);
+
+fun message_callback(text) {
+    m_img = Image.Text(text, 0.72, 0.76, 0.82, 1.0, "JetBrains Mono 9");
+    msg_sprite.SetImage(m_img);
+    msg_sprite.SetPosition(cx - m_img.GetWidth() / 2, screen_h - 48, 20);
+}
+
+Plymouth.SetMessageFunction(message_callback);

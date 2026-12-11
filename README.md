@@ -1,80 +1,71 @@
-# NEGI OS — Experimental Build 0.1
+# ReadVeylo OS
 
-**Developed by NEGI SOLTECH**  
-**Led and founded by Mayank Negi**
+**Lightweight, Organized Productivity Operating System on Debian Stable**  
+**Publisher:** NEGI SOLTECH (Founded by Mayank Negi)  
+**Current Milestone:** Alpha `0.1.0` (`amd64` / `x86_64`)  
+**Signature Software:** ReadVeylo Workspace (`v1.0.0`, `com.negisoltech.readveylo`)
 
-NEGI OS is an original, minimal, bootable x86_64 desktop operating system built on **Debian Stable (`bookworm`)**. It is designed around a strict monochrome (`#000000` / `#FFFFFF`) dot-matrix visual identity, low idle resource usage, fast startup, and a distraction-free workspace centered on **WhatsApp Web** and essential system controls.
+ReadVeylo OS is an open-source Debian 12 (`bookworm`) desktop distribution built to make everyday multitasking, reading, writing, and research calm and dependable—especially on modest laptop hardware.
 
 > [!NOTE]
-> **Experimental Status**: This is Experimental Build 0.1. It is not an enterprise-certified product and is intended for testing in virtual machines and on secondary/test hardware before any persistent installation.
+> **Alpha Release Status**: ReadVeylo OS `0.1.0-alpha` is an active engineering preview. Test live images in a virtual machine or live USB first before installing on primary hardware. Performance and hardware compatibility claims apply only to configurations documented in [HARDWARE_COMPATIBILITY.md](HARDWARE_COMPATIBILITY.md) and [docs/benchmarks.md](docs/benchmarks.md).
 
 ---
 
-## Key Features
+## Product Ecosystem
 
-- **Boot Experience**: Silent Linux kernel boot transitioning into an original **Plymouth** animated dot-matrix NEGI OS splash screen, with a GRUB recovery/troubleshooting mode and automatic splash timeout protection.
-- **Minimal Monochrome Desktop**: Built on **Xorg + Openbox + Picom** with a custom lightweight GTK3/Cairo desktop shell featuring a large digital clock, date, dot-pattern wallpaper, and a clean system status bar.
-- **WhatsApp Web Integration**: Dedicated **Chromium** application-mode window (`https://web.whatsapp.com/`) with persistent user profile, standard QR-code login, and offline connectivity detection.
-- **Essential System Controls**: Real `systemd-logind` **Sleep**, **Restart** (with confirmation), **Shutdown** (with confirmation), and **Cancel** actions.
-- **Connectivity**: **NetworkManager** (`nmcli`) integration with a monochrome Wi-Fi discovery, authentication, and connection manager, plus Ethernet support.
-- **Maintenance & Files**: Accessible via keyboard shortcuts or the system menu—`pcmanfm` file manager, display resolution (`xrandr`), audio controls, battery status (`upower`), and journal/error logs.
+- **ReadVeylo OS**: Debian Stable (`bookworm`) base with LightDM, Xorg, XFCE4 desktop, NetworkManager, PipeWire audio, and UFW default-deny firewall.
+- **ReadVeylo Workspace** ([apps/readveylo-workspace](apps/readveylo-workspace)): Multi-panel productivity desktop application built with Electron, React, TypeScript, and `WebContentsView` for side-by-side web pages, local notes, custom layouts, and portable JSON backups.
+- **NEGI SOLTECH Legacy Archive** ([legacy/negi-os-shell](legacy/negi-os-shell)): Historical NEGI OS 0.1 custom Openbox shell preserved for engineering reference.
 
 ---
 
-## Project Structure
+## Curated Default Applications
 
-```text
-negi-os/
-├── README.md
-├── LICENSE
-├── docs/
-│   ├── architecture.md
-│   ├── benchmarks.md
-│   ├── build-guide.md
-│   ├── hardware-compatibility.md
-│   ├── installation.md
-│   └── troubleshooting.md
-├── branding/
-│   ├── icons/
-│   ├── logo/
-│   ├── typography/
-│   └── wallpaper/
-├── boot/
-│   ├── grub/
-│   └── plymouth/
-├── desktop/
-│   ├── openbox/
-│   ├── picom/
-│   ├── system-panel/
-│   └── wallpaper/
-├── applications/
-│   └── whatsapp/
-├── network/
-├── power/
-├── config/
-│   └── live-build/
-├── scripts/
-├── tests/
-└── build/
-```
+| Category | Package / Tool | Purpose |
+|---|---|---|
+| Signature Workspace | **ReadVeylo Workspace** (`readveylo-workspace`) | Multi-pane web + notes productivity workspace |
+| Web Browser | **Chromium** (`chromium`) | Full standards-compliant web browser |
+| File Manager | **Thunar** (`thunar`, `gvfs`, `udisks2`) | Local, USB, NTFS/exFAT/FAT32 drive browsing |
+| Terminal | **XFCE Terminal** (`xfce4-terminal`) | Clean ReadVeylo-themed shell |
+| Text / Notes | **Mousepad** (`org.xfce.mousepad`) | Lightweight plain-text & code editor |
+| Document / PDF | **Atril** (`atril`) | Fast PDF and document reader |
+| Image Viewer | **Ristretto** (`ristretto`) | Lightweight image viewing |
+| Archive Manager | **Xarchiver** (`xarchiver`, `zip`, `unzip`) | Compressed archives in Thunar & desktop |
+| Package Manager | **Synaptic** (`synaptic`) + `apt` | Graphical & CLI Debian package management |
+| System Utilities | **XFCE Task Manager**, **Screenshooter**, **Galculator** | Process monitoring, screenshots, calculator |
 
 ---
 
-## Quick Start (Building the Bootable ISO)
+## Supported Architectures & Hardware Focus
 
-Building a Debian Live ISO requires a **Debian/Ubuntu x86_64 Linux environment** (native Linux, Linux VM, or WSL2 with systemd/loopback support) with `live-build`, `debootstrap`, `xorriso`, and `squashfs-tools` installed.
+- **Architecture:** `x86_64` (`amd64`), supporting both **UEFI** and **Legacy BIOS** boot.
+- **Reference Hardware Target:** Lenovo ThinkPad L450 (Intel Core i5-5200U, Intel HD 5500 graphics, 8 GB RAM, SSD storage).
+- **Virtualization Support:** Verified boot pipeline targeting QEMU (`x86_64`) prior to bare-metal hardware runs.
 
-```bash
-# 1. Verify build host prerequisites
-sudo ./scripts/check-env.sh
+---
 
-# 2. Build the NEGI OS Experimental Build 0.1 x86_64 ISO
-sudo ./scripts/build-iso.sh
+## Quick Start
 
-# 3. Test the resulting ISO in QEMU (non-destructive live boot)
-./scripts/test-qemu.sh
-```
+1. **Test in a Virtual Machine or USB**: See [INSTALLATION.md](INSTALLATION.md) for non-destructive live boot via QEMU, USB flash drive, or Windows `D:\` + Grub2Win loopback.
+2. **Build from Source**: See [BUILDING.md](BUILDING.md) to build `readveylo-workspace_1.0.0_amd64.deb` and `readveylo-os-alpha-0.1.0-amd64.iso` inside Debian Bookworm containers.
+3. **Keep Your System Updated**:
+   ```bash
+   sudo apt update && sudo apt full-upgrade
+   ```
+   Automatic security updates (`unattended-upgrades`) and Debian `bookworm-security` are configured in the OS package list.
 
-The generated ISO will be placed in `build/negi-os-0.1-amd64.iso`.
+---
 
-See [docs/build-guide.md](docs/build-guide.md) and [docs/installation.md](docs/installation.md) for full instructions.
+## Repository Documentation
+
+- [BUILDING.md](BUILDING.md) — Reproducible `.deb` and `.iso` build guide
+- [INSTALLATION.md](INSTALLATION.md) — Safe VM, USB, NTFS loopback, and persistence setup
+- [HARDWARE_COMPATIBILITY.md](HARDWARE_COMPATIBILITY.md) — Reference hardware matrix & QEMU notes
+- [CONTRIBUTING.md](CONTRIBUTING.md) — How to propose patches, test changes, and respect repo rules
+- [SECURITY.md](SECURITY.md) — Security baseline, license boundaries, and vulnerability reporting
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — Community standards
+- [CHANGELOG.md](CHANGELOG.md) — Release and build history
+- [ROADMAP.md](ROADMAP.md) — Alpha -> Beta -> 1.0 engineering milestones
+- [docs/TECHNICAL_AUDIT.md](docs/TECHNICAL_AUDIT.md) — Stage A/B root-cause audit & migration record
+- [docs/website-ia.md](docs/website-ia.md) — ReadVeylo OS website information architecture

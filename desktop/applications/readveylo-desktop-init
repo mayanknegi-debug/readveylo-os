@@ -1,0 +1,46 @@
+#!/bin/sh
+# ReadVeylo OS XFCE Session First-Boot Configuration Helper
+# Applies detected monitor wallpaper, safe keyboard shortcuts, and desktop shortcuts.
+
+FLAG="${HOME}/.config/readveylo-os/.xfce-initialized"
+WALLPAPER="/usr/share/readveylo-os/branding/wallpaper/readveylo-dark.png"
+
+mkdir -p "${HOME}/.config/readveylo-os" "${HOME}/Desktop"
+
+# Wait briefly for xfdesktop and xsettings daemons to register
+sleep 1
+
+# Apply wallpaper to every XRandR monitor key known or detected
+for mon in $(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E '/last-image$' || true); do
+  xfconf-query -c xfce4-desktop -p "${mon}" -s "${WALLPAPER}" >/dev/null 2>&1 || true
+done
+
+if command -v xrandr >/dev/null 2>&1; then
+  for out in $(xrandr --listmonitors 2>/dev/null | awk 'NR>1 {print $NF}'); do
+    xfconf-query -c xfce4-desktop -p "/backdrop/screen0/monitor${out}/workspace0/color-style" -n -t int -s 0 >/dev/null 2>&1 || true
+    xfconf-query -c xfce4-desktop -p "/backdrop/screen0/monitor${out}/workspace0/image-style" -n -t int -s 5 >/dev/null 2>&1 || true
+    xfconf-query -c xfce4-desktop -p "/backdrop/screen0/monitor${out}/workspace0/last-image" -n -t string -s "${WALLPAPER}" >/dev/null 2>&1 || true
+  done
+fi
+
+if [ ! -f "${FLAG}" ]; then
+  # Bind helpful productivity shortcuts without overwriting core xfwm4 window keys
+  xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Super>w" -n -t string -s "readveylo-workspace" >/dev/null 2>&1 || true
+  xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Super>b" -n -t string -s "chromium" >/dev/null 2>&1 || true
+  xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Super>e" -n -t string -s "thunar" >/dev/null 2>&1 || true
+  xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Super>t" -n -t string -s "xfce4-terminal" >/dev/null 2>&1 || true
+  xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/Print" -n -t string -s "xfce4-screenshooter -f" >/dev/null 2>&1 || true
+  xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Primary><Alt>Delete" -n -t string -s "xfce4-session-logout" >/dev/null 2>&1 || true
+  xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Super>r" -n -t string -s "xfce4-appfinder --collapsed" >/dev/null 2>&1 || true
+
+  # Place signature ReadVeylo Workspace launcher on Desktop
+  if [ -f /usr/share/applications/readveylo-workspace.desktop ]; then
+    cp -f /usr/share/applications/readveylo-workspace.desktop "${HOME}/Desktop/ReadVeylo Workspace.desktop"
+    chmod +x "${HOME}/Desktop/ReadVeylo Workspace.desktop"
+    if command -v gio >/dev/null 2>&1; then
+      gio set "${HOME}/Desktop/ReadVeylo Workspace.desktop" metadata::trusted true >/dev/null 2>&1 || true
+    fi
+  fi
+
+  touch "${FLAG}"
+fi

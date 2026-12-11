@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=ReadVeylo Desktop Session Initializer
+Comment=Applies ReadVeylo OS monitor wallpaper, shortcuts, and Workspace launcher
+Exec=/usr/local/bin/readveylo-desktop-init
+OnlyShowIn=XFCE;
+RunHook=0
+StartupNotify=false
+Terminal=false
+Hidden=false

@@ -1,46 +1,53 @@
 #!/usr/bin/env python3
 """
-Validate NEGI OS repository structure, Python syntax, XML validity, PNG headers, and LF line endings.
+Validate ReadVeylo OS repository structure, Python syntax, XML validity, PNG headers, and LF line endings.
 """
 import os
 import py_compile
-import sys
 import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 PYTHON_FILES = [
     "branding/generate_assets.py",
-    "desktop/system-panel/negi_shell.py",
-    "applications/browser/negi-browser",
-    "applications/whatsapp/negi-whatsapp",
-    "network/negi-wifi",
-    "power/negi-power",
+    "desktop/applications/readveylo-about",
+]
+
+XML_FILES = [
+    "desktop/xfce/xfconf/xfce-perchannel-xml/xfce4-panel.xml",
+    "desktop/xfce/xfconf/xfce-perchannel-xml/xfwm4.xml",
+    "desktop/xfce/xfconf/xfce-perchannel-xml/xsettings.xml",
+    "desktop/xfce/xfconf/xfce-perchannel-xml/xfce4-desktop.xml",
+    "desktop/xfce/xfconf/xfce-perchannel-xml/xfce4-power-manager.xml",
+    "desktop/xfce/xfconf/xfce-perchannel-xml/xfce4-notifyd.xml",
 ]
 
 LF_FILES = [
     "config/live-build/auto/config",
     "config/live-build/auto/clean",
     "config/live-build/auto/build",
-    "config/live-build/hooks/0100-negi-os-setup.hook.chroot",
+    "config/live-build/hooks/0100-readveylo-os-setup.hook.chroot",
     "config/live-build/hooks/0200-grub-menu.hook.binary",
+    "config/live-build/package-lists/readveylo-os.list.chroot",
     "config/system/initramfs-fastboot.conf",
     "config/system/initramfs-hook-ntfs",
     "config/system/initramfs-modules",
     "config/system/systemd-timeouts.conf",
-    "config/system/skel-bash_profile",
-    "config/system/skel-xinitrc",
-    "desktop/openbox/autostart",
-    "desktop/openbox/menu.xml",
-    "desktop/picom/negi-compositor",
-    "desktop/system-panel/negi-shell",
-    "desktop/system-panel/negi_shell.py",
-    "applications/browser/negi-browser",
-    "applications/whatsapp/negi-whatsapp",
-    "network/negi-wifi",
-    "power/negi-power",
+    "config/system/readveylo-os.conf",
+    "desktop/lightdm/20-readveylo-os.conf",
+    "desktop/lightdm/lightdm-gtk-greeter.conf",
+    "desktop/xfce/panel/whiskermenu-1.rc",
+    "desktop/terminal/terminalrc",
+    "desktop/gtk/gtk.css",
+    "desktop/autostart/readveylo-desktop-init.desktop",
+    "desktop/applications/readveylo-desktop-init",
+    "desktop/applications/readveylo-about",
+    "desktop/applications/readveylo-about.desktop",
+    "boot/plymouth/readveylo-os.plymouth",
+    "boot/plymouth/readveylo-os.script",
     "scripts/check-env.sh",
     "scripts/build-iso.sh",
+    "scripts/build-workspace-deb.sh",
     "scripts/test-qemu.sh",
     "tests/verify-system.sh",
 ]
@@ -48,8 +55,14 @@ LF_FILES = [
 PNG_FILES = [
     "boot/plymouth/dot.png",
     "boot/plymouth/dot-dim.png",
-    "branding/logo/negi-os-symbol.png",
-    "branding/wallpaper/negi-dot-wallpaper.png",
+    "boot/plymouth/logo.png",
+    "branding/logo/readveylo-mark-32.png",
+    "branding/logo/readveylo-mark-48.png",
+    "branding/logo/readveylo-mark-64.png",
+    "branding/logo/readveylo-mark-128.png",
+    "branding/logo/readveylo-mark-256.png",
+    "branding/wallpaper/readveylo-dark.png",
+    "branding/wallpaper/readveylo-light.png",
 ]
 
 
@@ -65,8 +78,7 @@ def main() -> int:
             print(f"FAIL (py_compile): {rel}: {exc}")
             errors += 1
 
-    xml_path = os.path.join(ROOT, "desktop/openbox/rc.xml")
-    for xml_rel in ["desktop/openbox/rc.xml", "desktop/openbox/menu.xml"]:
+    for xml_rel in XML_FILES:
         try:
             ET.parse(os.path.join(ROOT, xml_rel))
             print(f"OK (xml): {xml_rel}")
@@ -90,10 +102,13 @@ def main() -> int:
 
     for rel in LF_FILES:
         p = os.path.join(ROOT, rel)
+        if not os.path.exists(p):
+            print(f"FAIL (missing file): {rel}")
+            errors += 1
+            continue
         with open(p, "rb") as f:
             data = f.read()
         if b"\r\n" in data:
-            # Normalize to LF automatically
             with open(p, "wb") as f:
                 f.write(data.replace(b"\r\n", b"\n"))
             print(f"FIXED (CRLF->LF): {rel}")

@@ -1,4 +1,4 @@
-MIT License
+MIT License (ReadVeylo OS Repository Scripts, Configurations & Original Assets)
 
 Copyright (c) 2026 NEGI SOLTECH (Founded by Mayank Negi)
 
@@ -19,3 +19,28 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+THIRD-PARTY AND UPSTREAM DISTRIBUTION COMPONENT LICENSES
+
+ReadVeylo OS is built upon Debian Stable (Bookworm) and redistributes upstream
+open-source software and hardware firmware packages in binary ISO form. Each
+included package remains subject to its own upstream license rather than MIT:
+
+- Debian GNU/Linux base system & tools: DFSG-compliant licenses (GPLv2/GPLv3,
+  LGPL, BSD, MIT, Apache-2.0, etc.; see /usr/share/doc/*/copyright in the OS)
+- Linux Kernel: GNU GPL v2 only
+- Xorg Display Server: MIT / X11
+- LightDM & LightDM GTK Greeter: GNU GPL v3+ / LGPL v3
+- XFCE Desktop Environment (xfwm4, xfce4-panel, thunar, mousepad, etc.):
+  GNU GPL v2+ and LGPL v2+
+- Chromium Web Browser: BSD-3-Clause (plus third-party component notices)
+- Electron runtime (bundled inside ReadVeylo Workspace): MIT (plus Chromium/Node
+  component notices)
+- Papirus Icon Theme: GNU GPL v3
+- Arc GTK Theme: GNU GPL v3
+- Inter & JetBrains Mono Fonts: SIL Open Font License 1.1 (OFL-1.1)
+- Hardware Firmware (firmware-linux-free, firmware-iwlwifi, firmware-realtek,
+  firmware-atheros, intel-microcode): Respective non-free binary firmware
+  redistribution licenses from Debian `non-free-firmware`.

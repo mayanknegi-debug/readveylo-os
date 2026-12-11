@@ -1,17 +1,30 @@
-# Troubleshooting — NEGI OS 0.1
+# Troubleshooting - ReadVeylo OS Alpha 0.1.0
 
-## System hangs or shows errors during boot
-1. Reboot and select **NEGI OS — Recovery & Diagnostics (Verbose Boot)** in GRUB.
-2. Inspect failed units: `systemctl --failed`
-3. View boot errors: `journalctl -p err -b`
+## Boot hangs or displays startup errors
+1. Reboot and select **ReadVeylo OS - Recovery & Diagnostics (Verbose Boot)** in GRUB.
+2. Check failed systemd units: `systemctl --failed`
+3. Inspect boot errors: `journalctl -p err -b`
+4. Review Xorg and LightDM logs:
+   ```bash
+   cat /var/log/Xorg.0.log
+   sudo cat /var/log/lightdm/lightdm.log
+   ```
 
 ## Splash screen timeout
-`plymouth-quit-wait.service` is configured with `TimeoutStartSec=12s` so a stalled service will drop to TTY/desktop rather than freezing indefinitely on the splash screen.
+`plymouth-quit-wait.service` is capped with `TimeoutStartSec=5s` so slow devices hand off to LightDM instead of hanging indefinitely on boot splash. Press `Esc` during splash to inspect kernel/systemd messages live.
 
-## Wi-Fi adapter not detected
-1. Check `rfkill list` (ensure hardware/software Wi-Fi switch is unblocked).
+## Display manager or black screen after login
+1. Switch to console VT2 with `Ctrl+Alt+F2` (login `readveylo` / `readveylo`).
+2. Check LightDM status: `systemctl status lightdm`
+3. Check user session log: `cat ~/.xsession-errors`
+
+## ReadVeylo Workspace launch check
+Run directly from Terminal to inspect console logs:
+```bash
+readveylo-workspace
+```
+Note: Inside restricted container environments without kernel user namespaces, `readveylo-workspace --no-sandbox` may be required; on standard Debian Bookworm live/installed systems, default launch uses sandbox cleanly.
+
+## Wi-Fi not detected
+1. Check `rfkill list` for hardware/software airplane switches.
 2. Check `nmcli device status` and `dmesg | grep -i firmware`.
-
-## WhatsApp Web shows offline
-- Verify connectivity with `nmcli networking connectivity check`.
-- Open Wi-Fi settings via `Super+N` or the top-right status bar.
