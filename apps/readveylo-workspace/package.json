@@ -3,6 +3,8 @@
   "private": true,
   "version": "1.0.0",
   "description": "ReadVeylo Workspace — Pretty multitasking. Less mess. Manufactured by NEGI SOLTECH · ReadVeylo.",
+  "homepage": "https://www.readveylo.site/app/workspace",
+  "license": "MIT",
   "author": "NEGI SOLTECH · ReadVeylo",
   "main": "electron/main.cjs",
   "type": "module",
