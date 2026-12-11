@@ -65,10 +65,13 @@ jobs:
               test -x /tmp/verify-rootfs/usr/local/bin/negi-compositor
               chroot /tmp/verify-rootfs which chromium pcmanfm mousepad gpicview lxterminal picom glxinfo
 
+              mkdir -p /tmp/.X11-unix /tmp/verify-rootfs/tmp/.X11-unix
               Xvfb :99 -screen 0 1366x768x24 >/tmp/xvfb.log 2>&1 &
               XVFB_PID=$!
-              sleep 1
-              mkdir -p /tmp/verify-rootfs/tmp/.X11-unix
+              for _w in $(seq 1 20); do
+                [ -S /tmp/.X11-unix/X99 ] && break
+                sleep 0.5
+              done
               mount --bind /tmp/.X11-unix /tmp/verify-rootfs/tmp/.X11-unix
               mount -t proc proc /tmp/verify-rootfs/proc
 
