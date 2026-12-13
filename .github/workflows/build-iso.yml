@@ -43,6 +43,8 @@ jobs:
                 config/system/initramfs-hook-ntfs \
                 desktop/applications/readveylo-desktop-init \
                 desktop/applications/readveylo-about \
+                desktop/applications/readveylo-password \
+                desktop/applications/readveylo-account-helper \
                 tests/verify-system.sh
 
               python3 branding/generate_assets.py
@@ -57,6 +59,7 @@ jobs:
               lsinitramfs "$INITRD" > /tmp/initrd.list
               grep -E "fuse\.ko" /tmp/initrd.list
               grep -E "bin/ntfs-3g" /tmp/initrd.list
+              grep -E "bin/bash" /tmp/initrd.list
               grep -E "sbin/mount\.ntfs" /tmp/initrd.list
               grep -E "plymouth/themes/readveylo-os" /tmp/initrd.list
               unsquashfs -s /tmp/verify-iso/live/filesystem.squashfs | grep -i "Compression zstd"
@@ -69,8 +72,14 @@ jobs:
               test -f /tmp/verify-rootfs/etc/lightdm/lightdm-gtk-greeter.conf
               test -f /tmp/verify-rootfs/usr/share/applications/readveylo-workspace.desktop
               test -f /tmp/verify-rootfs/usr/share/applications/readveylo-about.desktop
+              test -f /tmp/verify-rootfs/usr/share/applications/readveylo-password.desktop
+              test -f /tmp/verify-rootfs/etc/polkit-1/rules.d/50-readveylo-power.rules
+              test -f /tmp/verify-rootfs/usr/share/polkit-1/actions/org.readveylo.account.policy
+              test -f /tmp/verify-rootfs/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-session.xml
               test -x /tmp/verify-rootfs/usr/local/bin/readveylo-desktop-init
               test -x /tmp/verify-rootfs/usr/local/bin/readveylo-about
+              test -x /tmp/verify-rootfs/usr/local/bin/readveylo-password
+              test -x /tmp/verify-rootfs/usr/local/sbin/readveylo-account-helper
               chroot /tmp/verify-rootfs systemctl is-enabled lightdm.service
               test "$(chroot /tmp/verify-rootfs systemctl get-default)" = "graphical.target"
               chroot /tmp/verify-rootfs which lightdm xfce4-session xfwm4 xfce4-panel xfdesktop thunar xfce4-terminal mousepad atril ristretto synaptic chromium nm-applet
@@ -101,13 +110,15 @@ jobs:
               PANEL_RC=$?
               chroot /tmp/verify-rootfs su - readveylo -c "DISPLAY=:99 timeout 2 readveylo-about >/tmp/about.log 2>&1"
               ABOUT_RC=$?
+              chroot /tmp/verify-rootfs su - readveylo -c "DISPLAY=:99 timeout 2 readveylo-password >/tmp/pw.log 2>&1"
+              PW_RC=$?
               chroot /tmp/verify-rootfs su - readveylo -c "DISPLAY=:99 timeout 4 dbus-run-session -- readveylo-workspace --no-sandbox >/tmp/ws.log 2>&1"
               WS_RC=$?
               set -e
 
               echo "=== Smoke test logs ==="
-              cat /tmp/verify-rootfs/tmp/xfwm4.log /tmp/verify-rootfs/tmp/panel.log /tmp/verify-rootfs/tmp/about.log /tmp/verify-rootfs/tmp/ws.log || true
-              ! grep -qE "Traceback|SyntaxError|ImportError|error while loading shared libraries" /tmp/verify-rootfs/tmp/about.log /tmp/verify-rootfs/tmp/ws.log
+              cat /tmp/verify-rootfs/tmp/xfwm4.log /tmp/verify-rootfs/tmp/panel.log /tmp/verify-rootfs/tmp/about.log /tmp/verify-rootfs/tmp/pw.log /tmp/verify-rootfs/tmp/ws.log || true
+              ! grep -qE "Traceback|SyntaxError|ImportError|error while loading shared libraries" /tmp/verify-rootfs/tmp/about.log /tmp/verify-rootfs/tmp/pw.log /tmp/verify-rootfs/tmp/ws.log
 
               umount /tmp/verify-rootfs/dev/urandom || true
               umount /tmp/verify-rootfs/dev/shm || true
@@ -115,10 +126,11 @@ jobs:
               umount /tmp/verify-rootfs/tmp/.X11-unix || true
               kill $XVFB_PID || true
 
-              echo "GUI smoke exit codes (124=running cleanly): xfwm4=$XFWM_RC panel=$PANEL_RC about=$ABOUT_RC workspace=$WS_RC"
+              echo "GUI smoke exit codes (124=running cleanly): xfwm4=$XFWM_RC panel=$PANEL_RC about=$ABOUT_RC password=$PW_RC workspace=$WS_RC"
               test "$XFWM_RC" -eq 124
               test "$PANEL_RC" -eq 124
               test "$ABOUT_RC" -eq 124
+              test "$PW_RC" -eq 124
               test "$WS_RC" -eq 124
             '
 

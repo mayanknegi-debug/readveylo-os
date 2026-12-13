@@ -90,6 +90,7 @@
     </property>
     <property name="plugin-15" type="string" value="actions">
       <property name="appearance" type="uint" value="0"/>
+      <property name="ask-confirmation" type="bool" value="true"/>
       <property name="items" type="array">
         <value type="string" value="+lock-screen"/>
         <value type="string" value="+suspend"/>

@@ -2,6 +2,12 @@
 
 All notable engineering milestones in **ReadVeylo OS** (formerly NEGI OS Experimental Build 0.1).
 
+## [Alpha 0.1.0] - 2026-12-13 (Shutdown Reliability & Custom Password Update)
+
+### Fixes & Security Additions
+- **Shutdown & NTFS Live Unmount Fixes:** Updated `config/system/initramfs-hook-ntfs` so `ntfs-3g` executes via `bash -c 'exec -a @ntfs-3g ...'` (`argv[0]` starting with `@` excludes the NTFS FUSE daemon from `systemd-shutdown`'s early kill loop until `/run/live/findiso` unmounts cleanly), added `noeject` and `nottyautologin` to kernel boot parameters, added Bookworm PolicyKit JavaScript rules (`/etc/polkit-1/rules.d/50-readveylo-power.rules`), set `SaveOnExit=false` / `PromptOnLogout=true` / `LockCommand=light-locker-command --lock` in `xfce4-session.xml`, and fixed `plymouth-quit-wait.service` timeout handling.
+- **Custom Password & Login Security Utility:** Added `readveylo-password` (`Password & Login` GUI under XFCE Settings Manager, Whisker Menu, and `About ReadVeylo OS`), privileged helper `readveylo-account-helper`, and Polkit action `org.readveylo.account.configure` allowing users to set a custom password and toggle LightDM autologin and `sudo` password prompts.
+
 ## [Alpha 0.1.0] - 2026-12-11 (Stage C-H Implementation)
 
 ### Architecture & Boot Reliability

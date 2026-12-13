@@ -60,11 +60,14 @@ mkdir -p \
   "${CHROOT_DIR}/etc/skel/.config/xfce4/terminal" \
   "${CHROOT_DIR}/etc/skel/.config/gtk-3.0" \
   "${CHROOT_DIR}/etc/systemd/system.conf.d" \
+  "${CHROOT_DIR}/etc/polkit-1/rules.d" \
   "${CHROOT_DIR}/etc/initramfs-tools/conf.d" \
   "${CHROOT_DIR}/etc/initramfs-tools/hooks" \
   "${CHROOT_DIR}/usr/local/bin" \
+  "${CHROOT_DIR}/usr/local/sbin" \
   "${CHROOT_DIR}/usr/share/readveylo-os/branding" \
   "${CHROOT_DIR}/usr/share/plymouth/themes/readveylo-os" \
+  "${CHROOT_DIR}/usr/share/polkit-1/actions" \
   "${CHROOT_DIR}/usr/share/applications"
 
 # Branding & Plymouth boot splash
@@ -83,15 +86,21 @@ cp -f "${ROOT_DIR}/desktop/xfce/panel/whiskermenu-1.rc" "${CHROOT_DIR}/etc/skel/
 cp -f "${ROOT_DIR}/desktop/terminal/terminalrc" "${CHROOT_DIR}/etc/skel/.config/xfce4/terminal/terminalrc"
 cp -f "${ROOT_DIR}/desktop/gtk/gtk.css" "${CHROOT_DIR}/etc/skel/.config/gtk-3.0/gtk.css"
 
-# Autostart initializer & About ReadVeylo OS utility
+# Autostart initializer, About ReadVeylo OS & Password/Account Security utilities
 cp -f "${ROOT_DIR}/desktop/autostart/readveylo-desktop-init.desktop" "${CHROOT_DIR}/etc/xdg/autostart/readveylo-desktop-init.desktop"
 cp -f "${ROOT_DIR}/desktop/applications/readveylo-desktop-init" "${CHROOT_DIR}/usr/local/bin/readveylo-desktop-init"
 cp -f "${ROOT_DIR}/desktop/applications/readveylo-about" "${CHROOT_DIR}/usr/local/bin/readveylo-about"
 cp -f "${ROOT_DIR}/desktop/applications/readveylo-about.desktop" "${CHROOT_DIR}/usr/share/applications/readveylo-about.desktop"
-chmod +x "${CHROOT_DIR}/usr/local/bin/readveylo-desktop-init" "${CHROOT_DIR}/usr/local/bin/readveylo-about"
+cp -f "${ROOT_DIR}/desktop/applications/readveylo-password" "${CHROOT_DIR}/usr/local/bin/readveylo-password"
+cp -f "${ROOT_DIR}/desktop/applications/readveylo-password.desktop" "${CHROOT_DIR}/usr/share/applications/readveylo-password.desktop"
+cp -f "${ROOT_DIR}/desktop/applications/readveylo-account-helper" "${CHROOT_DIR}/usr/local/sbin/readveylo-account-helper"
+cp -f "${ROOT_DIR}/desktop/applications/org.readveylo.account.policy" "${CHROOT_DIR}/usr/share/polkit-1/actions/org.readveylo.account.policy"
+chmod +x "${CHROOT_DIR}/usr/local/bin/readveylo-desktop-init" "${CHROOT_DIR}/usr/local/bin/readveylo-about" "${CHROOT_DIR}/usr/local/bin/readveylo-password" "${CHROOT_DIR}/usr/local/sbin/readveylo-account-helper"
 
-# System configs (release metadata, initramfs NTFS/fastboot, systemd timeouts)
+# System configs (release metadata, initramfs NTFS/fastboot, polkit power rules, systemd timeouts)
 cp -f "${ROOT_DIR}/config/system/readveylo-os.conf" "${CHROOT_DIR}/etc/readveylo-os/release"
+cp -f "${ROOT_DIR}/config/system/50-readveylo-power.rules" "${CHROOT_DIR}/etc/polkit-1/rules.d/50-readveylo-power.rules"
+chmod 0644 "${CHROOT_DIR}/etc/polkit-1/rules.d/50-readveylo-power.rules"
 cp -f "${ROOT_DIR}/config/system/systemd-timeouts.conf" "${CHROOT_DIR}/etc/systemd/system.conf.d/readveylo-timeouts.conf"
 cp -f "${ROOT_DIR}/config/system/initramfs-modules" "${CHROOT_DIR}/etc/initramfs-tools/modules"
 cp -f "${ROOT_DIR}/config/system/initramfs-fastboot.conf" "${CHROOT_DIR}/etc/initramfs-tools/conf.d/readveylo-fastboot.conf"

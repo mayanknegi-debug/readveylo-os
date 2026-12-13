@@ -17,12 +17,20 @@ elif [ -x /bin/ntfs-3g ]; then
   copy_exec /bin/ntfs-3g /bin
 fi
 
+if [ -x /bin/bash ]; then
+  copy_exec /bin/bash /bin
+elif [ -x /usr/bin/bash ]; then
+  copy_exec /usr/bin/bash /bin
+fi
+
 mkdir -p "${DESTDIR}/sbin"
 rm -f "${DESTDIR}/sbin/mount.ntfs" "${DESTDIR}/sbin/mount.ntfs-3g" "${DESTDIR}/usr/sbin/mount.ntfs" "${DESTDIR}/usr/sbin/mount.ntfs-3g"
 
 cat <<'EOF' > "${DESTDIR}/sbin/mount.ntfs"
 #!/bin/sh
 # Fast read-only NTFS mounter for Debian live-boot findiso on Windows NTFS partitions.
+# Launches ntfs-3g via bash `exec -a @ntfs-3g` so argv[0][0] == '@' and systemd-shutdown
+# excludes the FUSE daemon from its early kill loop until /run/live/findiso unmounts cleanly.
 DEV="$1"
 MNT="$2"
 shift 2
@@ -33,10 +41,18 @@ if /bin/mount -t ntfs3 -o ro,noatime "$DEV" "$MNT" 2>/dev/null; then
 fi
 
 modprobe -q fuse 2>/dev/null || true
+NTFS_BIN=""
 if [ -x /bin/ntfs-3g ]; then
-  exec /bin/ntfs-3g "$DEV" "$MNT" -o ro
+  NTFS_BIN="/bin/ntfs-3g"
 elif [ -x /usr/bin/ntfs-3g ]; then
-  exec /usr/bin/ntfs-3g "$DEV" "$MNT" -o ro
+  NTFS_BIN="/usr/bin/ntfs-3g"
+fi
+
+if [ -n "$NTFS_BIN" ]; then
+  if [ -x /bin/bash ]; then
+    exec /bin/bash -c 'exec -a @ntfs-3g "$1" "$2" "$3" -o ro' _ "$NTFS_BIN" "$DEV" "$MNT"
+  fi
+  exec "$NTFS_BIN" "$DEV" "$MNT" -o ro
 fi
 
 exit 1

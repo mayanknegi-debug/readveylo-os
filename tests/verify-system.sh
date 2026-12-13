@@ -44,7 +44,7 @@ cat /sys/power/state || echo "Unavailable"
 
 echo ""
 echo "[8] Desktop & Signature App Binaries"
-for bin in lightdm xfce4-session xfwm4 xfce4-panel xfdesktop thunar xfce4-terminal mousepad atril ristretto synaptic chromium nm-applet readveylo-about readveylo-desktop-init; do
+for bin in lightdm xfce4-session xfwm4 xfce4-panel xfdesktop thunar xfce4-terminal mousepad atril ristretto synaptic chromium nm-applet readveylo-about readveylo-password readveylo-desktop-init; do
   command -v "$bin" && echo "  OK: $bin" || echo "  MISSING: $bin"
 done
 

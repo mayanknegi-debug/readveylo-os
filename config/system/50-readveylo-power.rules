@@ -1,0 +1,20 @@
+/* -*- mode: js; js-indent-level: 4; indent-tabs-mode: nil -*- */
+// ReadVeylo OS Polkit power rules for Debian Bookworm (polkitd >= 122).
+// Allows local console/desktop users in sudo or users group to shut down,
+// restart, or suspend cleanly even if secondary TTY/background sessions exist.
+
+polkit.addRule(function(action, subject) {
+    if ((action.id == "org.freedesktop.login1.power-off" ||
+         action.id == "org.freedesktop.login1.power-off-multiple-sessions" ||
+         action.id == "org.freedesktop.login1.reboot" ||
+         action.id == "org.freedesktop.login1.reboot-multiple-sessions" ||
+         action.id == "org.freedesktop.login1.suspend" ||
+         action.id == "org.freedesktop.login1.suspend-multiple-sessions" ||
+         action.id == "org.freedesktop.login1.hibernate" ||
+         action.id == "org.freedesktop.login1.hibernate-multiple-sessions" ||
+         action.id == "org.xfce.session.xfsm-shutdown-helper") &&
+        subject.local &&
+        (subject.isInGroup("sudo") || subject.isInGroup("users"))) {
+        return polkit.Result.YES;
+    }
+});

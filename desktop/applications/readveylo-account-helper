@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""
+Privileged account helper for ReadVeylo OS (/usr/local/sbin/readveylo-account-helper).
+Reads a JSON payload on stdin so passwords are never exposed via argv/process listings.
+"""
+import glob
+import json
+import os
+import pwd
+import re
+import subprocess
+import sys
+
+
+LIGHTDM_DIR = "/etc/lightdm/lightdm.conf.d"
+MAIN_LIGHTDM_CONF = os.path.join(LIGHTDM_DIR, "20-readveylo-os.conf")
+SUDOERS_FILES = ("/etc/sudoers.d/readveylo-os", "/etc/sudoers.d/live")
+
+
+def validate_username(username: str) -> str:
+    if not re.fullmatch(r"[a-z_][a-z0-9_-]{0,31}", username):
+        raise ValueError("Invalid username.")
+    if username == "root":
+        raise ValueError("Refusing to modify root account from desktop helper.")
+    pw = pwd.getpwnam(username)
+    if pw.pw_uid < 1000:
+        raise ValueError("Only standard user accounts (UID >= 1000) may be updated.")
+    return username
+
+
+def update_password(username: str, password: str) -> None:
+    if "\n" in password or "\r" in password or "\x00" in password:
+        raise ValueError("Password contains unsupported control characters.")
+    if len(password) < 4:
+        raise ValueError("Password must be at least 4 characters long.")
+    res = subprocess.run(
+        ["/usr/sbin/chpasswd"],
+        input=f"{username}:{password}\n",
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    if res.returncode != 0:
+        err = res.stderr.strip() or res.stdout.strip() or "chpasswd failed"
+        raise RuntimeError(err)
+
+
+def update_lightdm_autologin(username: str, require_login_password: bool) -> None:
+    os.makedirs(LIGHTDM_DIR, exist_ok=True)
+    # Remove any live-config generated autologin overrides so LightDM state stays single-sourced.
+    for path in glob.glob(os.path.join(LIGHTDM_DIR, "*live*autologin*.conf")):
+        try:
+            os.remove(path)
+        except OSError:
+            pass
+
+    lines = [
+        "[Seat:*]",
+        "greeter-session=lightdm-gtk-greeter",
+        "user-session=xfce",
+    ]
+    if not require_login_password:
+        lines.extend([
+            f"autologin-user={username}",
+            "autologin-user-timeout=0",
+            "autologin-session=xfce",
+        ])
+    else:
+        lines.append("greeter-hide-users=false")
+
+    with open(MAIN_LIGHTDM_CONF, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+    os.chmod(MAIN_LIGHTDM_CONF, 0o644)
+
+    # Prevent live-config persistence reruns from re-enabling tty/lightdm autologin.
+    os.makedirs("/etc/live/config.conf.d", exist_ok=True)
+    live_cfg = "/etc/live/config.conf.d/99-readveylo-custom.conf"
+    if require_login_password:
+        with open(live_cfg, "w", encoding="utf-8") as f:
+            f.write('LIVE_CONFIG_NOTTYAUTOLOGIN="true"\n')
+    elif os.path.exists(live_cfg):
+        try:
+            os.remove(live_cfg)
+        except OSError:
+            pass
+
+
+def update_sudoers(username: str, require_sudo_password: bool) -> None:
+    os.makedirs("/etc/sudoers.d", exist_ok=True)
+    os.chmod("/etc/sudoers.d", 0o750)
+
+    # Remove live-config's default NOPASSWD file when tightening sudo, keeping one canonical rule file.
+    if os.path.exists("/etc/sudoers.d/live"):
+        os.remove("/etc/sudoers.d/live")
+
+    rule = (
+        f"{username} ALL=(ALL:ALL) ALL\n"
+        if require_sudo_password
+        else f"{username} ALL=(ALL) NOPASSWD: ALL\n"
+    )
+    tmp_path = "/etc/sudoers.d/readveylo-os.tmp"
+    target_path = "/etc/sudoers.d/readveylo-os"
+    with open(tmp_path, "w", encoding="utf-8") as f:
+        f.write(rule)
+    os.chmod(tmp_path, 0o440)
+
+    visudo = subprocess.run(
+        ["/usr/sbin/visudo", "-cf", tmp_path],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if visudo.returncode != 0:
+        os.remove(tmp_path)
+        raise RuntimeError(visudo.stderr.strip() or "Invalid sudoers syntax")
+    os.replace(tmp_path, target_path)
+
+
+def main() -> int:
+    if os.geteuid() != 0:
+        print("ERROR: Must run as root (via sudo or pkexec).", file=sys.stderr)
+        return 1
+
+    try:
+        payload = json.load(sys.stdin)
+        username = validate_username(str(payload.get("username", "")).strip())
+        password = payload.get("password")
+        require_login_password = bool(payload.get("require_login_password", False))
+        require_sudo_password = bool(payload.get("require_sudo_password", False))
+
+        if password is not None and password != "":
+            update_password(username, str(password))
+
+        update_lightdm_autologin(username, require_login_password)
+        update_sudoers(username, require_sudo_password)
+        print("OK")
+        return 0
+    except Exception as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -73,8 +73,9 @@ ReadVeylo OS stays 100% compatible with standard Debian Stable repositories:
 
 ---
 
-## 6. Live Session Credentials & Recovery
+## 6. Live Session Credentials, Custom Password & Recovery
 
-- **Default live username:** `readveylo` (autologin enabled into XFCE via LightDM; console password `readveylo`).
+- **Default live username:** `readveylo` (autologin enabled into XFCE via LightDM; default password `readveylo`).
+- **Set a custom password:** Open **Password & Login** from the Whisker Menu (`Settings -> Password & Login`) or from **About ReadVeylo OS** to set your own custom password, require a password on the LightDM login screen, and optionally require a password for `sudo` administrator commands. When booted with **Persistent Storage**, custom password and login-lock choices persist across reboots.
 - **Root login:** Locked by default (`sudo` enabled for `readveylo`).
 - **Recovery boot:** Choose **ReadVeylo OS - Recovery & Diagnostics (Verbose Boot)** in GRUB, or press `Ctrl+Alt+F2` to inspect logs via `journalctl -p err -b` and `systemctl --failed`.

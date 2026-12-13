@@ -103,7 +103,7 @@ def read_ram_total() -> str:
 class AboutWindow(Gtk.Window):
     def __init__(self) -> None:
         super().__init__(title="About ReadVeylo OS")
-        self.set_default_size(520, 420)
+        self.set_default_size(600, 420)
         self.set_position(Gtk.WindowPosition.CENTER)
 
         screen = Gdk.Screen.get_default()
@@ -192,6 +192,11 @@ class AboutWindow(Gtk.Window):
         disp_btn.get_style_context().add_class("secondary-btn")
         disp_btn.connect("clicked", lambda *_: self.launch(["xfce4-display-settings"]))
         btn_row.pack_start(disp_btn, False, False, 0)
+
+        pw_btn = Gtk.Button(label="Password & Login")
+        pw_btn.get_style_context().add_class("secondary-btn")
+        pw_btn.connect("clicked", lambda *_: self.launch(["readveylo-password"]))
+        btn_row.pack_start(pw_btn, False, False, 0)
 
         btn_row.pack_start(Gtk.Box(), True, True, 0)
 

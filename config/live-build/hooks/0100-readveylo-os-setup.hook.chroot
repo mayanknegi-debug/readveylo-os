@@ -84,10 +84,17 @@ if command -v plymouth-set-default-theme >/dev/null 2>&1; then
   plymouth-set-default-theme readveylo-os || true
 fi
 
+mkdir -p /etc/polkit-1/rules.d
+if [ -f /etc/polkit-1/rules.d/50-readveylo-power.rules ]; then
+  chmod 0644 /etc/polkit-1/rules.d/50-readveylo-power.rules
+fi
+
 mkdir -p /etc/systemd/system/plymouth-quit-wait.service.d
 cat <<'EOF' > /etc/systemd/system/plymouth-quit-wait.service.d/timeout.conf
 [Service]
-TimeoutStartSec=5s
+ExecStart=
+ExecStart=/bin/sh -c 'timeout 12 plymouth --wait || true'
+TimeoutStartSec=15s
 EOF
 
 # 7. Essential services & non-essential boot noise masking

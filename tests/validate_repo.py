@@ -11,15 +11,19 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PYTHON_FILES = [
     "branding/generate_assets.py",
     "desktop/applications/readveylo-about",
+    "desktop/applications/readveylo-password",
+    "desktop/applications/readveylo-account-helper",
 ]
 
 XML_FILES = [
+    "desktop/applications/org.readveylo.account.policy",
     "desktop/xfce/xfconf/xfce-perchannel-xml/xfce4-panel.xml",
     "desktop/xfce/xfconf/xfce-perchannel-xml/xfwm4.xml",
     "desktop/xfce/xfconf/xfce-perchannel-xml/xsettings.xml",
     "desktop/xfce/xfconf/xfce-perchannel-xml/xfce4-desktop.xml",
     "desktop/xfce/xfconf/xfce-perchannel-xml/xfce4-power-manager.xml",
     "desktop/xfce/xfconf/xfce-perchannel-xml/xfce4-notifyd.xml",
+    "desktop/xfce/xfconf/xfce-perchannel-xml/xfce4-session.xml",
 ]
 
 LF_FILES = [
@@ -34,6 +38,7 @@ LF_FILES = [
     "config/system/initramfs-modules",
     "config/system/systemd-timeouts.conf",
     "config/system/readveylo-os.conf",
+    "config/system/50-readveylo-power.rules",
     "desktop/lightdm/20-readveylo-os.conf",
     "desktop/lightdm/lightdm-gtk-greeter.conf",
     "desktop/xfce/panel/whiskermenu-1.rc",
@@ -43,6 +48,10 @@ LF_FILES = [
     "desktop/applications/readveylo-desktop-init",
     "desktop/applications/readveylo-about",
     "desktop/applications/readveylo-about.desktop",
+    "desktop/applications/readveylo-password",
+    "desktop/applications/readveylo-password.desktop",
+    "desktop/applications/readveylo-account-helper",
+    "desktop/applications/org.readveylo.account.policy",
     "boot/plymouth/readveylo-os.plymouth",
     "boot/plymouth/readveylo-os.script",
     "scripts/check-env.sh",
