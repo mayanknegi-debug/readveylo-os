@@ -3,12 +3,33 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
-APP_DIR="${ROOT_DIR}/apps/readveylo-workspace"
 OUT_PKG_DIR="${ROOT_DIR}/build/packages"
+WORKSPACE_REPO_URL="${WORKSPACE_REPO_URL:-https://github.com/mayanknegi-debug/readveylo-workspace.git}"
+WORKSPACE_REF="${WORKSPACE_REF:-main}"
+DEFAULT_CLONE_DIR="${ROOT_DIR}/build/workspace-src"
 
-if [[ ! -d "${APP_DIR}" ]]; then
-  echo "ERROR: ReadVeylo Workspace source directory missing at ${APP_DIR}"
-  exit 1
+# Resolve ReadVeylo Workspace source checkout in priority order:
+# 1. Explicit WORKSPACE_SRC_DIR override
+# 2. CI / pre-staged checkout under build/workspace-src
+# 3. Sibling readveylo-workspace directory alongside this repo
+# 4. Shallow clone from https://github.com/mayanknegi-debug/readveylo-workspace.git
+APP_DIR=""
+if [[ -n "${WORKSPACE_SRC_DIR:-}" && -d "${WORKSPACE_SRC_DIR}" ]]; then
+  APP_DIR="${WORKSPACE_SRC_DIR}"
+elif [[ -f "${DEFAULT_CLONE_DIR}/package.json" ]]; then
+  APP_DIR="${DEFAULT_CLONE_DIR}"
+elif [[ -f "${ROOT_DIR}/../readveylo-workspace/package.json" ]]; then
+  APP_DIR="${ROOT_DIR}/../readveylo-workspace"
+else
+  if ! command -v git >/dev/null 2>&1; then
+    echo "ERROR: Workspace source not staged at ${DEFAULT_CLONE_DIR} and 'git' is missing to clone ${WORKSPACE_REPO_URL}."
+    exit 1
+  fi
+  echo "[Workspace .deb] Cloning ReadVeylo Workspace (${WORKSPACE_REF}) from ${WORKSPACE_REPO_URL}..."
+  rm -rf "${DEFAULT_CLONE_DIR}"
+  mkdir -p "$(dirname "${DEFAULT_CLONE_DIR}")"
+  git clone --depth 1 --branch "${WORKSPACE_REF}" "${WORKSPACE_REPO_URL}" "${DEFAULT_CLONE_DIR}"
+  APP_DIR="${DEFAULT_CLONE_DIR}"
 fi
 
 for cmd in node npm dpkg-deb; do
@@ -17,6 +38,11 @@ for cmd in node npm dpkg-deb; do
     exit 1
   fi
 done
+
+echo "[Workspace .deb] Using source directory: ${APP_DIR}"
+if command -v git >/dev/null 2>&1 && git -C "${APP_DIR}" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  echo "[Workspace .deb] Source commit: $(git -C "${APP_DIR}" rev-parse HEAD)"
+fi
 
 echo "[Workspace .deb] Installing Node dependencies and building frontend..."
 cd "${APP_DIR}"

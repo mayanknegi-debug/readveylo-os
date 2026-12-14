@@ -50,7 +50,7 @@ Inspection of git history (`8db4e7c` -> `139e225`), live-build hooks, CI runs (`
 
 ---
 
-## 4. Existing ReadVeylo Workspace Application Audit (`C:\Users\tttt\3D Objects\readveylo software`)
+## 4. Existing ReadVeylo Workspace Application Audit (`readveylo-workspace` upstream codebase)
 
 | Property | Observed Detail |
 |---|---|
@@ -75,7 +75,7 @@ Inspection of git history (`8db4e7c` -> `139e225`), live-build hooks, CI runs (`
 
 2. **Stage E (Genuine ReadVeylo Workspace `.deb` Packaging & Integration):**
    - Add cross-platform OS platform reporting + Linux `.deb` config to `ReadVeylo Workspace` (keeping Windows compatibility untouched).
-   - Mirror the clean source under `apps/readveylo-workspace/` as a self-contained Debian package build input (no `node_modules` or build caches committed), built in CI (`electron-builder --linux deb` -> `readveylo-workspace_1.0.0_amd64.deb`).
+   - Build cleanly from the standalone open-source repository `mayanknegi-debug/readveylo-workspace` in CI (`electron-builder --linux deb` -> `readveylo-workspace_1.0.0_amd64.deb`).
    - Pre-install the `.deb` in `config/live-build/packages.chroot/` so APT resolves dependencies automatically inside the ISO chroot, AND publish `readveylo-workspace_1.0.0_amd64.deb` alongside the ISO as an independent package artifact.
    - Validate `readveylo-workspace` desktop entry, launcher icon, panel shortcut, and X11 launch inside `Xvfb` + `QEMU`.
 

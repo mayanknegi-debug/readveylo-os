@@ -105,6 +105,9 @@ class AboutWindow(Gtk.Window):
         super().__init__(title="About ReadVeylo OS")
         self.set_default_size(600, 420)
         self.set_position(Gtk.WindowPosition.CENTER)
+        icon_path = "/usr/share/readveylo-os/branding/logo/readveylo-mark-64.png"
+        if os.path.exists(icon_path):
+            self.set_icon_from_file(icon_path)
 
         screen = Gdk.Screen.get_default()
         if screen is not None:

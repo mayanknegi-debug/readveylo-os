@@ -1,8 +1,4 @@
 /build/
-apps/readveylo-workspace/node_modules/
-apps/readveylo-workspace/dist/
-apps/readveylo-workspace/dist-electron/
-apps/readveylo-workspace/release/
 __pycache__/
 *.pyc
 .DS_Store

@@ -9,8 +9,15 @@ jobs:
   build-iso:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout ReadVeylo OS repository
         uses: actions/checkout@v4
+
+      - name: Checkout ReadVeylo Workspace repository
+        uses: actions/checkout@v4
+        with:
+          repository: mayanknegi-debug/readveylo-workspace
+          ref: main
+          path: build/workspace-src
 
       - name: Build ReadVeylo Workspace Debian Package (.deb) inside Debian Bookworm
         run: |

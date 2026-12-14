@@ -2,6 +2,13 @@
 
 All notable engineering milestones in **ReadVeylo OS** (formerly NEGI OS Experimental Build 0.1).
 
+## [Alpha 0.1.0] - 2026-12-14 (Repository Decoupling, Polish & Public Release Prep)
+
+### Improvements
+- **Decoupled Dual-Repository Architecture:** Separated **ReadVeylo Workspace** into its own standalone open-source MIT repository (`mayanknegi-debug/readveylo-workspace`) and updated `scripts/build-workspace-deb.sh` and `.github/workflows/build-iso.yml` to build directly from `mayanknegi-debug/readveylo-workspace`.
+- **Utility Window Polish:** Added ReadVeylo geometric application icons to `readveylo-about` and `readveylo-password` GTK windows (`readveylo-mark-64.png`) and added `.gitattributes` enforcing LF endings across all Linux scripts and configs.
+- **Visual Documentation:** Added ReadVeylo OS hero banner and verified QEMU boot/desktop screenshots under `docs/images/`.
+
 ## [Alpha 0.1.0] - 2026-12-13 (Shutdown Reliability & Custom Password Update)
 
 ### Fixes & Security Additions

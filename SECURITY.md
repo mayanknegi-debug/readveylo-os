@@ -14,7 +14,7 @@ ReadVeylo OS (`Alpha 0.1.0`) applies standard Debian Stable security defaults:
 ## Alpha Security Limitations
 
 > [!WARNING]
-> **Live Session `sudo` Notice:** Live boot user `readveylo` is configured with `NOPASSWD` sudo (`/etc/sudoers.d/readveylo-os`) for live testing convenience. Before deploying ReadVeylo OS persistently for sensitive workloads, change the default password (`passwd`), configure password-prompting `sudo`, and evaluate full-disk encryption (LUKS). ReadVeylo OS Alpha 0.1.0 has not yet undergone an independent third-party security audit.
+> **Live Session `sudo` Notice:** Live boot user `readveylo` starts with default live credentials and `NOPASSWD` sudo (`/etc/sudoers.d/readveylo-os`) for live testing convenience. Before deploying ReadVeylo OS persistently for sensitive workloads, open **Settings -> Password & Login** (`readveylo-password`) to set a custom password, require login credentials, and enable `sudo` password prompts, and evaluate full-disk encryption (LUKS). ReadVeylo OS Alpha 0.1.0 has not yet undergone an independent third-party security audit.
 
 ## Reporting a Vulnerability
 

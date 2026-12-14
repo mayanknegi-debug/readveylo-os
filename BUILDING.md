@@ -28,7 +28,7 @@ python3 tests/validate_repo.py
 
 ## Step 2 — Build ReadVeylo Workspace (`.deb`)
 
-Package [apps/readveylo-workspace](apps/readveylo-workspace) cleanly inside `node:22-bookworm` (ensuring `glibc 2.36` ABI parity with Debian 12 Bookworm):
+[scripts/build-workspace-deb.sh](scripts/build-workspace-deb.sh) automatically resolves the companion [readveylo-workspace](https://github.com/mayanknegi-debug/readveylo-workspace) repository (`WORKSPACE_SRC_DIR`, `build/workspace-src`, sibling `../readveylo-workspace`, or a shallow clone from GitHub) and packages it cleanly inside `node:22-bookworm` (ensuring `glibc 2.36` ABI parity with Debian 12 Bookworm):
 
 ```bash
 docker run --rm -v "$(pwd):/workspace" -w /workspace node:22-bookworm bash -lc '
