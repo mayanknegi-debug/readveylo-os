@@ -7,6 +7,7 @@
 **Lightweight, Organized Productivity Operating System on Debian Stable**
 
 [![Debian 12 Bookworm](https://img.shields.io/badge/Base-Debian%2012%20Bookworm%20(amd64)-A81D33)](https://www.debian.org/)
+[![Official Site](https://img.shields.io/badge/Website-readveylo.site%2Fos-0f172a)](https://www.readveylo.site/os)
 [![Desktop](https://img.shields.io/badge/Desktop-XFCE%204.18%20%2B%20LightDM-00A8E8)](docs/architecture.md)
 [![Signature App](https://img.shields.io/badge/Signature%20App-ReadVeylo%20Workspace-2563EB)](https://github.com/mayanknegi-debug/readveylo-workspace)
 [![License](https://img.shields.io/badge/License-Open%20Source%20(GPL--3.0%20%2F%20MIT)-111827)](LICENSE)
@@ -89,3 +90,12 @@ ReadVeylo OS is an open-source Debian 12 (`bookworm`) desktop distribution built
 - [docs/architecture.md](docs/architecture.md) — Full stack overview
 - [docs/TECHNICAL_AUDIT.md](docs/TECHNICAL_AUDIT.md) — Stage A/B root-cause audit & migration record
 - [docs/website-ia.md](docs/website-ia.md) — ReadVeylo OS website information architecture
+
+---
+
+## Official Websites & Ecosystem Links
+
+- **[ReadVeylo OS Official Page](https://www.readveylo.site/os)** — Project home, overview, and downloads
+- **[ReadVeylo Workspace Official Page](https://www.readveylo.site/app/workspace)** &bull; **[Workspace GitHub](https://github.com/mayanknegi-debug/readveylo-workspace)**
+- **[ReadVeylo Platform](https://www.readveylo.site/)** — Main ReadVeylo ecosystem site
+- **[NEGI SOLTECH](https://www.readveylo.site/negi-soltech)** — Developer & publisher, led and founded by **[Mayank Negi](https://mayank.readveylo.site/)**

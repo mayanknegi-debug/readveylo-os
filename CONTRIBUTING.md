@@ -1,6 +1,6 @@
 # Contributing to ReadVeylo OS
 
-Contributions to **ReadVeylo OS** (by **NEGI SOLTECH**) are welcome!
+Contributions to **[ReadVeylo OS](https://www.readveylo.site/os)** by **[NEGI SOLTECH](https://www.readveylo.site/negi-soltech)** (founded by **[Mayank Negi](https://mayank.readveylo.site/)**) are welcome!
 
 ## Engineering Principles
 

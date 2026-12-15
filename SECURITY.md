@@ -18,4 +18,4 @@ ReadVeylo OS (`Alpha 0.1.0`) applies standard Debian Stable security defaults:
 
 ## Reporting a Vulnerability
 
-Do **not** open public GitHub issues for unpatched security vulnerabilities affecting ReadVeylo OS or ReadVeylo Workspace. Report security issues privately through GitHub Security Advisories on the repository or contact **NEGI SOLTECH** via `https://www.readveylo.site/` with reproduction steps, affected component/version, and impact.
+Do **not** open public GitHub issues for unpatched security vulnerabilities affecting ReadVeylo OS or ReadVeylo Workspace. Report security issues privately through GitHub Security Advisories on the repository or contact **[NEGI SOLTECH](https://www.readveylo.site/negi-soltech)** via `https://www.readveylo.site/` with reproduction steps, affected component/version, and impact.
