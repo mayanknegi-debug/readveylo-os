@@ -98,4 +98,5 @@ ReadVeylo OS is an open-source Debian 12 (`bookworm`) desktop distribution built
 - **[ReadVeylo OS Official Page](https://www.readveylo.site/os)** — Project home, overview, and downloads
 - **[ReadVeylo Workspace Official Page](https://www.readveylo.site/app/workspace)** &bull; **[Workspace GitHub](https://github.com/mayanknegi-debug/readveylo-workspace)**
 - **[ReadVeylo Platform](https://www.readveylo.site/)** — Main ReadVeylo ecosystem site
-- **[NEGI SOLTECH](https://www.readveylo.site/negi-soltech)** — Developer & publisher, led and founded by **[Mayank Negi](https://mayank.readveylo.site/)**
+- **[NEGI SOLTECH](https://www.readveylo.site/negi-soltech)** — Developer & publisher
+- **[Mayank Negi](https://mayank.readveylo.site/)** ([GitHub](https://github.com/mayanknegi-debug/) &bull; [Author Profile](https://www.readveylo.site/author/mayank-negi)) — Founder
