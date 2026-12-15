@@ -11,8 +11,8 @@
 [![Signature App](https://img.shields.io/badge/Signature%20App-ReadVeylo%20Workspace-2563EB)](https://github.com/mayanknegi-debug/readveylo-workspace)
 [![License](https://img.shields.io/badge/License-Open%20Source%20(GPL--3.0%20%2F%20MIT)-111827)](LICENSE)
 
-Developed and published by **[NEGI SOLTECH](https://www.readveylo.site/)** (led and founded by **Mayank Negi**).  
-**Current Milestone:** Alpha `0.1.0` (`x86_64` / `amd64`)
+Developed and published by **[NEGI SOLTECH](https://www.readveylo.site/negi-soltech)** (led and founded by **[Mayank Negi](https://mayank.readveylo.site/)**).  
+**Current Milestone:** Alpha `0.1.0` (`x86_64` / `amd64`) &bull; **[Official Page (readveylo.site/os)](https://www.readveylo.site/os)**
 
 </div>
 
@@ -33,8 +33,8 @@ ReadVeylo OS is an open-source Debian 12 (`bookworm`) desktop distribution built
 
 ## Product Ecosystem
 
-- **ReadVeylo OS** *(this repository)*: Debian Stable (`bookworm`) base with LightDM, Xorg, XFCE4 desktop, NetworkManager, PipeWire audio, NTFS live loopback support, password/login security utility (`readveylo-password`), and UFW default-deny firewall.
-- **[ReadVeylo Workspace](https://github.com/mayanknegi-debug/readveylo-workspace)** *(independent open-source MIT repository)*: Signature multi-panel productivity desktop application built with Electron, React, TypeScript, and `WebContentsView` for side-by-side web pages, local notes, custom layouts, and portable JSON backups.
+- **ReadVeylo OS** *(this repository &bull; [readveylo.site/os](https://www.readveylo.site/os))*: Debian Stable (`bookworm`) base with LightDM, Xorg, XFCE4 desktop, NetworkManager, PipeWire audio, NTFS live loopback support, password/login security utility (`readveylo-password`), and UFW default-deny firewall.
+- **[ReadVeylo Workspace](https://github.com/mayanknegi-debug/readveylo-workspace)** *(independent open-source MIT repository &bull; [readveylo.site/app/workspace](https://www.readveylo.site/app/workspace))*: Signature multi-panel productivity desktop application built with Electron, React, TypeScript, and `WebContentsView` for side-by-side web pages, local notes, custom layouts, and portable JSON backups.
 - **NEGI SOLTECH Legacy Archive** ([legacy/negi-os-shell](legacy/negi-os-shell)): Historical NEGI OS 0.1 custom Openbox shell preserved for engineering reference.
 
 ---
